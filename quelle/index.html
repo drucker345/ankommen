@@ -46,6 +46,15 @@ input,textarea{width:100%;min-height:48px;border-radius:12px;border:1.5px solid 
 .chk{display:flex;gap:14px;align-items:center}.chk i{flex:none;width:30px;height:30px;border:2px solid var(--soft);border-radius:9px;font-style:normal;display:grid;place-items:center;font-weight:600}.chk[aria-pressed=true] i{background:var(--co);border-color:var(--co);color:var(--dk)}.wish{font-size:21px;font-weight:600;margin:26px 0 0}
 .bar{height:16px;border-radius:9px;background:var(--up);overflow:hidden;margin:16px 0}.bar div{height:100%;background:var(--co);border-radius:9px}
 .won div{width:170px;margin:0 auto 16px;border-radius:28px;padding:14px}.prev{display:flex;gap:6px;margin:14px 0}.prev div{flex:1;border-radius:10px;padding:4px}
+#hud{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;align-items:center;gap:9px;min-height:52px;padding:4px 16px 4px 5px;border-radius:26px;background:var(--dk);color:var(--ink);text-align:left}
+#hud[hidden]{display:none}#hud i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffd46b calc(var(--p,0)*1%),#3b555d 0)}
+#hud i svg{width:32px;height:32px;border-radius:50%;background:var(--dk);padding:6px;display:block}
+#hud b{display:block;font-size:21px;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}#hud small{font-size:12px;line-height:1.2}
+#hud em{position:absolute;right:14px;top:58px;font-style:normal;font-weight:600;font-size:24px;padding:2px 14px;border-radius:18px;background:#ffd46b;color:var(--dk);pointer-events:none;animation:plus 2.4s ease-in forwards}
+#hud.hop{animation:hop .5s .5s}#hud u{position:absolute;left:26px;top:26px;width:9px;height:9px;border-radius:3px;pointer-events:none;animation:fest 1.5s ease-out forwards}
+@keyframes plus{0%{transform:translateY(26px) scale(.6);opacity:0}15%{transform:translateY(14px) scale(1.1);opacity:1}75%{transform:translateY(8px);opacity:1}100%{transform:translateY(-36px) scale(.7);opacity:0}}
+@keyframes hop{40%{transform:scale(1.14)}}@keyframes fest{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}@keyframes weg{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#hud.hop{animation:none}#hud em{animation:weg 0s 3s forwards}}
 </style></head><body>
 <svg id="sky" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8746a"/><stop offset="1" stop-color="#ffc59b"/></linearGradient>
@@ -55,6 +64,7 @@ input,textarea{width:100%;min-height:48px;border-radius:12px;border:1.5px solid 
 <rect id="night" width="400" height="190" fill="#17323f" opacity="0"/>
 <rect y="190" width="400" height="71" fill="url(#w)"/>
 <g id="glow" fill="#ffd9a0"><rect x="160" y="196" width="80" height="4" rx="2"/><rect x="172" y="208" width="62" height="4" rx="2" opacity=".75"/><rect x="164" y="221" width="54" height="4" rx="2" opacity=".5"/><rect x="184" y="235" width="32" height="4" rx="2" opacity=".3"/></g></svg>
+<button id="hud" data-a="page" data-x="punkte" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd46b" d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg></i><span><b></b><small></small></span></button>
 <main id="m" aria-live="off"></main>
 <script>{
 const K='sanft-v1',$=i=>document.getElementById(i);
@@ -170,13 +180,22 @@ const MSG=[['{W}: nur wir zwei. Ich freu mich auf dich.','{W}. Handys weg, du un
 ['Ich denke gerade an deine Hände. Wir sehen uns {w}.','{W}. Ohne Eile. Ich sage dir, wo du anfangen darfst.','Mir geht seit Stunden etwas durch den Kopf. Ich flüstere es dir ins Ohr, {w}.']];
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const wd=()=>(new Date().getDay()+6)%7,today=()=>new Date().toDateString();
-const gewonnen=z=>{const t=z.th||'katze',l=sam(t),all=Array.from({length:max(t)},(_,i)=>i),f=all.filter(i=>!l.includes(i)),e=f.filter(i=>i<9||l.length>=9),c=pick(e.length?e:all);if(!l.includes(c))l.push(c);S.puz=null;punkte(PZ);S.turn='z';V={p:'won',c,t,n:z.art==='paare'?0:z.n,push:!!z.push};draw();scrollTo(0,0);return true};
+const gewonnen=z=>{const t=z.th||'katze',l=sam(t),all=Array.from({length:max(t)},(_,i)=>i),f=all.filter(i=>!l.includes(i)),e=f.filter(i=>i<9||l.length>=9),c=pick(e.length?e:all);if(!l.includes(c))l.push(c);S.puz=null;punkte(PZ);S.turn='z';V={p:'won',gut:S.pts<PZ,c,t,n:z.art==='paare'?0:z.n,push:!!z.push};draw();scrollTo(0,0);return true};
 const fertig=()=>{const z=S.puz;return z.val.some((k,i)=>k!==z.sol[i])?false:gewonnen(z)};
 const neuPaare=()=>{const f=[0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5).slice(0,6);return{art:'paare',n:0,karten:[...f,...f].sort(()=>Math.random()-.5),auf:[],ok:[]}};
 const neuR=n=>+n?neuP(+n):neuPaare();
 const tt=e=>e.t?esc(e.t):E[e.k].t;
 const LUST=['naehe',...DUO],PZ=5,PP=15;
-const punkte=n=>{S.pts+=n;while(S.pts>=100){S.pts-=100;S.gs.unshift({d:Date.now(),t:S.lohn.trim()||LOHN,ok:false})}};
+// Punktestand oben rechts. Fehlt beim Ankommen, während der gemeinsamen Zeit und bei "Heute nicht", damit dort nichts drängt.
+let plus=null,zaehlt=0;
+const hud=()=>{const h=$('hud');h.hidden=['an','zettel','nein','run','over'].includes(V.p)||!!ov;const b=h.querySelector('b'),st=S.gs.length+1;h.querySelector('small').textContent='Stufe '+st;h.setAttribute('aria-label',`${S.pts} von 100 Punkten, Stufe ${st}`);
+ const zeig=v=>{b.textContent=v;h.style.setProperty('--p',v)};if(h.hidden||!plus){if(!zaehlt)zeig(S.pts);return}
+ const{n,von}=plus,voll=von+n>=100,ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;plus=null;h.querySelectorAll('em,u').forEach(x=>x.remove());h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop');
+ const e=document.createElement('em');e.textContent='+'+n;h.append(e);
+ if(voll&&!ruhig)for(let i=0;i<22;i++){const u=document.createElement('u');u.style.cssText=`background:${['#ffd46b','#ff9a78','#fff3ea','#7fc4c4'][i%4]};--x:${Math.random()*260-210}px;--y:${Math.random()*240-40}px`;h.append(u)}
+ clearInterval(zaehlt);zaehlt=0;if(ruhig)return zeig(S.pts);let i=0;zeig(von);zaehlt=setInterval(()=>{i++;if(i<n)return zeig((von+i)%100);clearInterval(zaehlt);zaehlt=0;zeig(S.pts)},Math.min(90,900/n))};
+const neuGut=()=>V.gut&&S.gs[0]?`<div class="note"><b>Stufe ${S.gs.length+1} erreicht!</b><br>Dein Gutschein ist da: ${esc(S.gs[0].t)}</div>`+btn('page','punkte','Gutschein ansehen'):'';
+const punkte=n=>{plus={n,von:S.pts};S.pts+=n;while(S.pts>=100){S.pts-=100;S.gs.unshift({d:Date.now(),t:S.lohn.trim()||LOHN,ok:false})}};
 const LOHN='Ein leckeres Essen zu zweit. Das Restaurant suche ich aus';
 const D=()=>({pts:0,gs:[],lohn:LOHN,turn:'r',eig:[],nein:'',cats:[],col:{},th:'abend',puz:null,bag:{},wish:[],first:Date.now(),check:0,week:{},skip:'',help:[0,1,2],own:'',must:'',book:'',audio:'',wenn:'',aft:[],tone:true,log:[]});
 let S=D(),V={p:'home'},hist=[],R=null,ov='',lock=null,ac=null,calm=0;
@@ -217,7 +236,7 @@ const advise=()=>{const{kopf,b,f}=V;
  return kopf==='ruhig'?['schenken','Du hast gerade Ruhe, und der feste Rahmen nimmt dir Entscheidungen ab.']:['massage','Ruhige Berührung hilft beim Ankommen, und du musst nichts tun.']};
 const P={
 home:()=>H('Was passt gerade?')+heute()+(Date.now()-Math.max(S.first,S.check)>90*864e5?`<div class="note" style="white-space:normal"><b>Passt das noch?</b><br>Was dir guttut, darf sich ändern. Magst du kurz drüberschauen?<div class="chips" style="margin-top:12px">${btn('check','1','Ansehen','')}${btn('check','','Gerade nicht','')}</div></div>`:'')+(S.wenn.trim()?`<p class="soft">Wenn ${esc(S.wenn.trim())}, dann frage ich mich nur das hier.</p>`:'')+btn(...(S.turn==='r'?['page','katze','Als Nächstes: ein Bilderrätsel']:['page','duo','Als Nächstes: eine Idee zu zweit']),'go')+row('entry','naehe','Nähe ohne Erotik','Erotikfrei, und das bleibt so.')+row('entry','lesen','Etwas für mich allein','Lesen, ohne dass etwas folgt.')+row('page','duo','Ein sanfter Einstieg zu zweit','Mit Hilfe beim Aussuchen.')+row('page','nein','Heute nicht','Genauso richtig wie alles andere.')
- +btn('page','frage','Ich weiß es noch nicht')+`<div>${btn('page','woche','Unsere Woche','link')}${btn('page','katze','Bilderrätsel','link')}${btn('page','neu','Entdecken','link')}${btn('page','punkte',`Punkte: ${S.pts} von 100`,'link')}${btn('page','ich','Mein Bereich','link')}</div>`,
+ +btn('page','frage','Ich weiß es noch nicht')+`<div>${btn('page','woche','Unsere Woche','link')}${btn('page','katze','Bilderrätsel','link')}${btn('page','neu','Entdecken','link')}${btn('page','ich','Mein Bereich','link')}</div>`,
 termin:()=>H('Wann ist Zeit für euch?')+'<p class="soft">Reserviert werden 30 Minuten. Eingetragen wird erst, wenn du selbst im Kalender speicherst.</p>'+'<a class="alt" href="https://www.familywall.com/" target="_blank" rel="noopener">Freie Zeiten in FamilyWall ansehen</a>'
  +`<label for="d">Tag</label><input id="d" type="date" data-v="d" min="${iso(new Date())}" value="${esc(V.d)}"><label for="t">Uhrzeit</label><input id="t" type="time" data-v="t" value="${esc(V.t)}">`
   +'<h2>Was habt ihr vor?</h2>'+chips('tk',Object.entries(PLAN).filter(([k])=>k!=='lesen'),x=>x===V.k)
@@ -235,7 +254,7 @@ katze:()=>{const z=S.puz;if(!z)return H('Bilderrätsel')+`<p class="soft">Jedes 
  const{n,val,giv,sel}=z,t=z.th||'katze',[h,w]=GR[n];return H('Bilderrätsel')+'<p class="soft">In jeder Reihe, jeder Spalte und jedem Kästchen kommt jedes Bild genau einmal vor.</p>'+`<div class="board" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${val.map((k,i)=>{const x=i%n,y=i/n|0,b=bad(z,i);return `<button data-a="psel" data-x="${i}" class="${giv[i]?'giv ':''}${sel===i?'sel ':''}${b?'bad ':''}${x%w===w-1&&x<n-1?'br ':''}${y%h===h-1&&y<n-1?'bb':''}" style="${k>=0?'background-color:'+tint(t,k):''}" aria-label="Reihe ${y+1}, Spalte ${x+1}: ${k>=0?bname(t,k):'leer'}${b?', doppelt':''}">${k>=0?bild(t,k):''}</button>`}).join('')}</div>`
  +`<div class="pal">${Array.from({length:n},(_,k)=>`<button data-a="pset" data-x="${k}" style="background:${tint(t,k)}" aria-label="${bname(t,k)} setzen">${bild(t,k)}</button>`).join('')}</div><p class="soft" id="ph" role="status" style="margin:12px 0">${val.some((_,i)=>bad(z,i))?'Gestrichelt: Dieses Bild kommt doppelt vor.':'Feld antippen, dann ein Bild wählen.'}</p>`
  +btn('pset','-1','Leeren','link')+btn('pundo','','Zurücknehmen','link')+btn('ptip','','Tipp','link')+btn('pend','','Anderes Rätsel','link')},
-won:()=>`<div class="won"><div style="${sbg(V.t,V.c)}">${sbild(V.t,V.c)}</div></div>`+H(V.t==='katze'?NAMEN[V.c]+' zieht ein':'Neu: '+sname(V.t,V.c))+`<p>Geschafft. ${sam(V.t).length} von ${max(V.t)} aus „${TH[V.t]}“ sind da. Dazu gibt es <b>${PZ} Punkte</b>.</p>`+(V.push?btn('home','','Fertig','go'):btn('page','duo','Als Nächstes: eine Idee zu zweit','go')+btn('home','','Fertig'))+btn('page','zimmer','Sammlung','link')+btn('pneu',V.n,'Noch ein Rätsel','link'),
+won:()=>`<div class="won"><div style="${sbg(V.t,V.c)}">${sbild(V.t,V.c)}</div></div>`+H(V.t==='katze'?NAMEN[V.c]+' zieht ein':'Neu: '+sname(V.t,V.c))+`<p>Geschafft. ${sam(V.t).length} von ${max(V.t)} aus „${TH[V.t]}“ sind da. Dazu gibt es <b>${PZ} Punkte</b>.</p>`+neuGut()+(V.push?btn('home','','Fertig','go'):btn('page','duo','Als Nächstes: eine Idee zu zweit','go')+btn('home','','Fertig'))+btn('page','zimmer','Sammlung','link')+btn('pneu',V.n,'Noch ein Rätsel','link'),
 zimmer:()=>{const l=sam(S.th);return H('Meine Sammlung')+chips('th',Object.entries(TH),x=>x===S.th)+(l.length?`<p class="soft" style="margin-top:14px">${l.length} von ${max(S.th)} sind da. Nichts geht verloren, egal wie lange du nicht spielst.</p><div class="room">${l.map(c=>`<div style="${sbg(S.th,c)}">${sbild(S.th,c)}${sname(S.th,c)}</div>`).join('')}</div>`:'<p style="margin-top:14px">Hier ist noch nichts. Das erste Bild kommt nach deinem ersten Rätsel mit diesem Thema.</p>')+btn('page','katze','Zum Rätsel','go')},
 neu:()=>{const m=MON[new Date().getMonth()];return H('Entdecken')+`<p class="soft">Thema in diesem Monat: <b>${m[0]}</b>. Nimm eins davon oder keins.</p><div class="note" style="white-space:normal">${m[1].map(t=>`<p>${t}</p>`).join('')}</div>`+row('page','moment','Kleiner Moment','Für zwischendurch, oder etwas Neues zu zweit.')+row('page','wunsch','Wunschkiste','Ideen sammeln und eine ziehen, wenn du magst.')},
 wunsch:()=>H('Wunschkiste')+'<p class="soft">Wirf alles hinein, was dich neugierig macht, auch Vielleichts. Er sieht nichts davon, bis du es zeigst.</p>'+(V.w?`<div class="note">${esc(V.w)}</div>`+btn('wzu','','Zurück in die Kiste','link'):'')+(S.wish.length?btn('wzieh','','Eine Idee ziehen','go'):'')
@@ -249,7 +268,7 @@ duo:()=>H('Was machen wir?')+'<p class="soft">Neugierig sein reicht. Nur damit e
 er:()=>H('Er sucht aus')+'<p>Gib ihm das Handy oder schick ihm die Nachricht.</p>'+LUST.map(k=>row('vor',k,FUERIHN[k],'')).join('')+S.eig.map((t,i)=>row('vor','e'+i,esc(t),'')).join('')+`<a class="alt" href="https://wa.me/?text=${encodeURIComponent(ERTXT)}" target="_blank" rel="noopener">Nachricht mit WhatsApp senden</a>`+btn('ercopy','','Nachricht kopieren'),
 vor:()=>H(V.art==='z'?'Der Zufall sagt':'Er schlägt vor')+`<div class="note"><b>${V.t?esc(V.t):E[V.k].t}</b></div>`+btn('annehmen','','Ja, gern','go')+(V.art==='z'?btn('zufall','','Noch mal ziehen'):btn('back','','Lieber etwas anderes'))+btn('page','nein','Heute nicht'),
 lust:()=>H('Ich habe Lust auf …')+LUST.map(card).join('')+S.eig.map((t,i)=>`<div>${row('eentry',i,esc(t),'Eure eigene Idee')}</div>`).join('')+`<label for="en">Eigene Idee ergänzen</label><input id="en" data-v="en" maxlength="80" value="${esc(V.en)}">`+'<p></p>'+btn('eadd','','Hinzufügen')+(S.eig.length?'<h2>Eigene Ideen löschen</h2>'+S.eig.map((t,i)=>btn('edel',i,esc(t)+' löschen','link')).join(''):'')+(V.eu?btn('eundo','','Löschen rückgängig machen'):''),
-punkte:()=>{const o=S.gs.filter(g=>!g.ok),x=S.gs.filter(g=>g.ok);return H(`${S.pts} von 100 Punkten`)+`<div class="bar"><div style="width:${S.pts}%"></div></div><p>Bei 100 Punkten gibt es einen Gutschein:<br><b>${esc(S.lohn.trim()||LOHN)}</b></p>`+`<dl><dt>${PP} Punkte</dt><dd>Zeit zu zweit, egal was ihr macht. Kuscheln zählt genauso, und früher aufhören kostet nichts.</dd><dt>${PZ} Punkte</dt><dd>Ein Bilderrätsel oder allein lesen.</dd></dl>`
+punkte:()=>{const o=S.gs.filter(g=>!g.ok),x=S.gs.filter(g=>g.ok);return H(`${S.pts} von 100 Punkten`)+`<p>Du bist auf <b>Stufe ${S.gs.length+1}</b>. Noch ${100-S.pts} Punkte bis zum nächsten Gutschein.</p>`+`<div class="bar"><div style="width:${S.pts}%"></div></div><p>Bei 100 Punkten gibt es einen Gutschein:<br><b>${esc(S.lohn.trim()||LOHN)}</b></p>`+`<dl><dt>${PP} Punkte</dt><dd>Zeit zu zweit, egal was ihr macht. Kuscheln zählt genauso, und früher aufhören kostet nichts.</dd><dt>${PZ} Punkte</dt><dd>Ein Bilderrätsel oder allein lesen.</dd></dl>`
  +(o.length?'<h2>Deine Gutscheine</h2>'+o.map(g=>{const i=S.gs.indexOf(g);return `<div class="note"><b>Gutschein</b><br>${esc(g.t)}</div>`+btn('gzeig',i,'Text für ihn kopieren')+btn('gein',i,'Eingelöst','link')}).join(''):'')+(x.length?`<p class="soft">Schon eingelöst: ${x.length}</p>`:'')
  +`<label for="lohn">Gutschein ändern</label><input id="lohn" data-s="lohn" maxlength="160" value="${esc(S.lohn)}">`},
 frage:()=>{const q=!V.kopf?['kopf','Wie ist dein Kopf gerade?',[['voll','Voll'],['unruhig','Unruhig'],['ruhig','Ziemlich ruhig']]]:!V.b?['b','Und Berührung?',[['gern','Gern'],['wenig','Nur wenig'],['keine','Lieber keine']]]:['f','Wer soll führen?',[['er','Er, ich will nichts entscheiden'],['ich','Ich, dann fühle ich mich sicher']]];
@@ -265,14 +284,14 @@ run:()=>{const e=E[R.k];return H(R.pause?'Pause':'<span id="left"></span>')+(R.p
  +(R.k==='erzaehlen'&&!R.pause?`<div class="note">${R.story}</div>`+btn('story','','Anderer Anfang','link'):'')
  +(e.solo?(R.pause?'':btn('pause','','Pause'))+btn('stop','','Aufhören','go'):`<div class="three">${btn('slow','','Lang&shy;samer','')}${R.pause?btn('home2','','Kuscheln','') :btn('pause','','Pause','')}${btn('stop','','Genug','stop')}</div>`)+(R.pause?'':btn('hier','','Meine Gedanken schweifen ab','link'))},
 over:()=>{const e=E[V.k];return H('Die Zeit ist um.')+`<p>${V.k==='naehe'||V.k==='spueren'?'Schön, dass ihr euch die Zeit genommen habt.':e.solo?'Du kannst das Buch zuklappen oder weiterlesen.':'Hier ist Schluss. Mehr gibt es nur, wenn du es möchtest.'}</p>`+btn('stop','','Hier aufhören','go')+btn('more','',e.solo?'Weiterlesen':'Noch einmal 30 Minuten')+(e.solo||V.k==='naehe'||V.k==='spueren'?'':btn('stop','','Ohne App weiter'))},
-after:()=>H('Lass es ausklingen')+`<p><b>${E[V.k].solo?PZ:PP} Punkte</b> für dich.</p>`+(S.aft.length?`<p>Dir tut danach gut: <b>${S.aft.map(i=>AFT[i]).join(', ')}</b>.</p>`:'<p>Kuscheln, reden oder erst mal Ruhe: Alles ist in Ordnung.</p>')+'<h2>Wie war es für dich?</h2><p class="soft">Nur für dich, auf diesem Gerät. Überspringen ist völlig in Ordnung.</p>'+chips('feel',FEEL.map((t,i)=>[i,t]),x=>x===V.f)+`<label for="n">Was möchtest du dir merken?</label><textarea id="n" data-v="n" rows="3">${esc(V.n)}</textarea>`+btn('keep','','Merken','go')+btn('home','','Überspringen'),
+after:()=>H('Lass es ausklingen')+`<p><b>${E[V.k].solo?PZ:PP} Punkte</b> für dich.</p>`+neuGut()+(S.aft.length?`<p>Dir tut danach gut: <b>${S.aft.map(i=>AFT[i]).join(', ')}</b>.</p>`:'<p>Kuscheln, reden oder erst mal Ruhe: Alles ist in Ordnung.</p>')+'<h2>Wie war es für dich?</h2><p class="soft">Nur für dich, auf diesem Gerät. Überspringen ist völlig in Ordnung.</p>'+chips('feel',FEEL.map((t,i)=>[i,t]),x=>x===V.f)+`<label for="n">Was möchtest du dir merken?</label><textarea id="n" data-v="n" rows="3">${esc(V.n)}</textarea>`+btn('keep','','Merken','go')+btn('home','','Überspringen'),
 log:()=>H('Meine Notizen')+(S.log.length?S.log.map((e,i)=>`<div class="log"><b>${tt(e)}</b><small>${new Date(e.d).toLocaleDateString('de-DE',{day:'numeric',month:'long'})}${e.f==null?'':', '+FEEL[e.f]}</small>${e.n?`<p>${esc(e.n)}</p>`:''}${btn('del',i,'Löschen','link')}</div>`).join(''):'<p>Noch leer. Nach einem Einstieg kannst du hier festhalten, was dir gutgetan hat.</p>')+(V.undo?btn('undo','','Löschen rückgängig machen'):''),
 hilft:()=>H('Das hilft mir')+'<p class="soft">Einmal festlegen, dann musst du später nicht mehr daran denken.</p><h2>Beim Ankommen hilft mir</h2>'+chips('help',HELP.map((t,i)=>[i,t]),x=>S.help.includes(x))
  +[['own','Eigenes, mit Komma getrennt',''],['wenn','Mein Wenn-dann-Satz: Wenn …','z. B. ich abends Zähne geputzt habe'],['nein','Das möchte ich nicht (gilt immer)','z. B. gekitzelt werden'],['must','Das soll er immer wissen','z. B. keine plötzlichen Berührungen'],['book','Mein aktuelles Buch',''],['audio','Unser Hörbuch','']].map(([k,l,p])=>`<label for="${k}">${l}</label><input id="${k}" data-s="${k}" value="${esc(S[k])}" placeholder="${p}">`).join('')
  +'<h2>Danach tut mir gut</h2>'+chips('aft',AFT.map((t,i)=>[i,t]),x=>S.aft.includes(x))+'<h2>Leiser Ton am Ende</h2>'+chips('tone',[[1,'An'],[0,'Aus']],x=>!!x===S.tone)+'<small style="margin-top:8px">Er klingt nur, solange die App offen und der Bildschirm an ist.</small><h2>Privatsphäre</h2><p class="soft">Einträge bleiben in diesem Browser. Wer dein Handy entsperrt, kann sie lesen.</p>'+btn('wipe','',V.sure?'Wirklich alles löschen?':'Alles löschen')
 };
 const draw=()=>{const p=V.p;$('m').innerHTML=(['home','run','over','after','won'].includes(p)?'':btn('back','','Zurück','link'))+P[p]()+(ov?`<div class="big${calm?' calm':''}" role="dialog" aria-label="Zeichen">${calm?'<p>Abschweifen ist normal. Komm einfach zurück.</p>':''}${H(ov)}${btn('close','','Weiter','')}</div>`:'');
- document.body.className=p==='run'||p==='over'?'run':p==='home'?'':'small';tick();save()};
+ document.body.className=p==='run'||p==='over'?'run':p==='home'?'':'small';hud();tick();save()};
 const sun=q=>{$('sun').setAttribute('transform',`translate(200 ${112+q*142})`);$('night').setAttribute('opacity',q*.6);$('glow').setAttribute('opacity',1-q*.8)};
 const duty=()=>{const e=E[R.k];return e.du2&&left()<R.min*3e4?e.du2:e.du};
 const left=()=>R.pause?R.left:R.end-Date.now();
@@ -287,7 +306,7 @@ const copy=async(t,b)=>{try{await navigator.clipboard.writeText(t);b.dataset.old
 const flip=(a,x)=>a.includes(x)?a.filter(i=>i!==x):[...a,x].sort((p,q)=>p-q);
 const A={
 home:()=>go({p:'home'},1),back:()=>{V=hist.pop()||{p:'home'};draw();scrollTo(0,0)},
-page:x=>go(x==='an'||x==='zettel'?{...V,p:x}:{p:x,m:x==='moment'?bag('mom',MOM):''}),
+page:x=>x===V.p&&x==='punkte'?0:go(x==='an'||x==='zettel'?{...V,p:x}:{p:x,m:x==='moment'?bag('mom',MOM):''}),
 entry:k=>go({p:'entry',k,min:E[k].min,tick:[]}),eentry:i=>go({p:'entry',k:'eigen',t:S.eig[i],min:30,tick:[]}),
 ans:x=>{const[k,v]=x.split(':'),n={...V,[k]:v};if(k==='f'||n.b==='keine')n.p='rat';go(n)},
 termin:x=>{const n=new Date(),i=x===''?null:+x,w=i===null?null:S.week[i],d=new Date(n);if(i!==null)d.setDate(n.getDate()+(i-wd()+7)%7);const t=w?['08:00','15:00','20:30'][w.z]:'20:30';if(iso(d)===iso(n)&&t<=p2(n.getHours())+':'+p2(n.getMinutes()))d.setDate(d.getDate()+(i===null?1:7));go({p:'termin',d:iso(d),t,dau:30,k:w?w.k:'offen',ti:0})},
@@ -323,7 +342,7 @@ story:()=>{R.story=story();draw()},slow:()=>{ov='Bitte langsamer.';draw()},close
 hier:()=>{ov=pick(HIER);calm=1;draw()},aft:x=>{S.aft=flip(S.aft,+x);draw()},
 home2:()=>{ov='Nur kuscheln, bitte.';draw()},
 pause:()=>{if(R.pause){R.end=Date.now()+R.left;R.pause=false}else{R.left=R.end-Date.now();R.pause=true}draw()},
-stop:()=>{const k=R?R.k:V.k,t=R?R.t:V.t;punkte(E[k].solo?PZ:PP);S.turn='r';R=null;try{lock?.release()}catch{}go({p:'after',k,t,f:null,n:''},1)},
+stop:()=>{const k=R?R.k:V.k,t=R?R.t:V.t;punkte(E[k].solo?PZ:PP);S.turn='r';R=null;try{lock?.release()}catch{}go({p:'after',k,t,f:null,n:'',gut:S.pts<(E[k].solo?PZ:PP)},1)},
 feel:x=>{V.f=V.f===+x?null:+x;draw()},keep:()=>{S.log.unshift({k:V.k,t:V.t,d:Date.now(),f:V.f,n:V.n.trim()});go({p:'home'},1)},
 del:x=>{V.undo=[+x,S.log.splice(+x,1)[0]];draw()},undo:()=>{S.log.splice(V.undo[0],0,V.undo[1]);V.undo=null;draw()},
 help:x=>{S.help=flip(S.help,+x);draw()},tone:x=>{S.tone=x==='1';draw()},
