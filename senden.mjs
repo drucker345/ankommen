@@ -16,7 +16,7 @@ export function istTag(datum) {
 if (SOFORT !== 'true' && !istTag(new Date())) { console.log('Heute kein Rätsel.'); process.exit(0); }
 
 const pick = a => a[crypto.randomInt(a.length)];
-const RAETSEL = [['4', 'ein kleines Bilder-Sudoku'], ['6', 'ein Bilder-Sudoku'], ['0', 'sechs Paare zum Finden'], ['z', 'drei Schlösser zum Knacken']];
+const RAETSEL = [['4', 'ein kleines Bilder-Sudoku'], ['6', 'ein Bilder-Sudoku'], ['0', 'sechs Paare zum Finden'], ['z', 'drei Schlösser zum Knacken'], ['v', 'ein verborgenes Bild']];
 
 // Jedes Handy bekommt sein eigenes Rätsel. Ein Fehler bei einem Handy hält das andere nicht auf.
 let fehler = 0;
