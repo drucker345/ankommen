@@ -26,5 +26,6 @@ jobs:
       - run: node senden.mjs
         env:
           PUSH_CODE: ${{ secrets.PUSH_CODE }}
+          PUSH_CODE_2: ${{ secrets.PUSH_CODE_2 }}
           KONTAKT_URL: https://github.com/${{ github.repository }}
           SOFORT: ${{ github.event_name == 'workflow_dispatch' }}
