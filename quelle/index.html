@@ -122,7 +122,7 @@ const EXPER=[["Der Würfel entscheidet", "Die erste Zahl bestimmt den Ort am Kö
 ["Nur im Kerzenlicht", "Zu sehen sind nur Umrisse und Schatten.", "Such mit den Händen, was deine Augen nicht sehen.", "Bleibt im Schatten und lässt sich finden.", "Eine Kerze sicher aufstellen"],
 ["Alles in Zeitlupe", "Jede Bewegung dauert so lange, wie es nur geht.", "Mach alles so langsam, dass es fast stillsteht. Wer schneller wird, verliert.", "Bleibt noch langsamer als du.", "Uhren aus dem Blickfeld räumen"]];
 const NX=Object.fromEntries([...FRECH.map(x=>[1,x]),...EXPER.map(x=>[0,x])].map(([f,[t,s,du,er,b]])=>[t,{...E.eigen,s,du,er,b,f}]));
-// Piktogramme zu diesen Ideen: Gegenstände und Gesten, bewusst nicht explizit. Eigene Einträge bekommen den Stern.
+// Piktogramme zu Ideen und Nachrichten: Gegenstände und Gesten, bewusst nicht explizit. Eigene Einträge bekommen den Stern.
 const PIK={
 "Verbundene Augen": "<circle cx=\"30\" cy=\"33\" r=\"20\"/><path class=\"v\" d=\"M10 25q20 6 40 0v11q-20 6-40 0z\"/><path d=\"M50 29l9-7M50 32l10 5M23 45q7 5 14 0\"/>",
 "Du gibst die Ansagen": "<circle cx=\"16\" cy=\"28\" r=\"9\"/><path d=\"M3 56c0-10 5-15 13-15s13 5 13 15\"/><path class=\"v\" d=\"M34 8h22q4 0 4 4v14q0 4-4 4H42l-8 7V12q0-4 4-4z\"/><path class=\"w\" d=\"M41 16h12M41 23h8\"/>",
@@ -143,10 +143,25 @@ const PIK={
 "Eine davon ist erfunden": "<rect x=\"5\" y=\"16\" width=\"22\" height=\"32\" rx=\"4\" transform=\"rotate(-12 16 32)\"/><rect x=\"37\" y=\"16\" width=\"22\" height=\"32\" rx=\"4\" transform=\"rotate(12 48 32)\"/><rect class=\"v\" x=\"20\" y=\"12\" width=\"24\" height=\"38\" rx=\"4\"/><path class=\"w\" d=\"M27 26q0-5 5-5t5 5q0 3-5 6v2M32 41v.1\"/>",
 "Ohne ein Wort": "<circle cx=\"32\" cy=\"30\" r=\"24\"/><path d=\"M20 24q3-3 6 0M38 24q3-3 6 0M22 40h20\"/><path class=\"v\" d=\"M28 34a4 4 0 0 1 8 0v14q8 0 8 7v5H22v-8q0-4 6-4z\"/>",
 "Nur im Kerzenlicht": "<path class=\"v\" d=\"M32 5q9 10 5 17-5 5-10 0-4-7 5-17z\"/><path d=\"M32 25v6M23 31h18v24H23zM13 55h38M9 17l5 3M55 17l-5 3M8 32h6M56 32h-6\"/>",
-"Alles in Zeitlupe": "<circle class=\"v\" cx=\"27\" cy=\"31\" r=\"18\"/><path class=\"w\" d=\"M27 31q5-3 4 3-4 6-10 1-4-9 6-13 13 0 12 12\"/><path d=\"M4 53h44q10 0 10-10V27M58 27l-5-9M58 27l5-9M4 53q6-1 8-7\"/>"
+"Alles in Zeitlupe": "<circle class=\"v\" cx=\"27\" cy=\"31\" r=\"18\"/><path class=\"w\" d=\"M27 31q5-3 4 3-4 6-10 1-4-9 6-13 13 0 12 12\"/><path d=\"M4 53h44q10 0 10-10V27M58 27l-5-9M58 27l5-9M4 53q6-1 8-7\"/>",
+"naehe": "<circle cx=\"21\" cy=\"17\" r=\"8\"/><circle cx=\"42\" cy=\"17\" r=\"8\"/><path class=\"v\" d=\"M4 38q0-9 9-9h38q9 0 9 9v19H4z\"/><path class=\"w\" d=\"M4 41h56M18 41v16M32 41v16M46 41v16\"/>",
+"massage": "<path class=\"v\" d=\"M18 26h20q6 5 6 12v16q0 5-5 5H17q-5 0-5-5V38q0-7 6-12z\"/><path d=\"M22 26V15h12v11M19 8h14q8 0 8 7M22 15h12\"/><path class=\"w\" d=\"M28 37q7 8 0 13-7-5 0-13z\"/><path class=\"a\" d=\"M52 20q6 7 0 11-6-4 0-11z\"/>",
+"spueren": "<path d=\"M4 44h16l8-10q5-4 6 1l-4 10M4 58h22l10-6\"/><path d=\"M60 14H46l-8 9q-4 5 1 6l9-5\"/><path class=\"a\" d=\"M20 24q-4-6 0-11M27 21q-2-4 0-7M46 50q4-5 0-10M53 53q6-8 0-16\"/>",
+"hoeren": "<path d=\"M9 40V32q0-22 23-22t23 22v8\"/><rect class=\"v\" x=\"5\" y=\"36\" width=\"13\" height=\"20\" rx=\"5\"/><rect class=\"v\" x=\"46\" y=\"36\" width=\"13\" height=\"20\" rx=\"5\"/><path class=\"a\" d=\"M27 38v12M32 33v22M37 38v12\"/>",
+"erzaehlen": "<path d=\"M10 7h44q5 0 5 5v30q0 5-5 5H28L16 58V47h-6q-5 0-5-5V12q0-5 5-5z\"/><path class=\"v\" transform=\"translate(0 -10)\" d=\"M32 46q-10-7-10-12 0-5 5-5 3 0 5 3 2-3 5-3 5 0 5 5 0 5-10 12z\"/>",
+"schenken": "<path class=\"v\" d=\"M9 30h46v28H9z\"/><rect x=\"5\" y=\"19\" width=\"54\" height=\"11\" rx=\"2\"/><path d=\"M32 19Q16 18 17 10q3-8 10-2 4 4 5 11 1-7 5-11 7-6 10 2 1 8-15 9\"/><path class=\"w\" d=\"M32 31v27\"/>",
+"lesen": "<path d=\"M32 17Q20 9 5 12v38q15-3 27 5 12-8 27-5V12q-15-3-27 5z\"/><path class=\"a\" d=\"M32 17v38M12 22q7-1 13 2M12 31q7-1 13 2M52 22q-7-1-13 2M52 31q-7-1-13 2\"/>",
+"offen": "<rect x=\"9\" y=\"6\" width=\"46\" height=\"50\" rx=\"4\"/><path d=\"M32 6v50M9 31h46M4 58h56\"/><circle class=\"v\" cx=\"44\" cy=\"18\" r=\"6\"/>",
+"kalender": "<rect x=\"6\" y=\"11\" width=\"52\" height=\"47\" rx=\"6\"/><path d=\"M6 24h52M20 5v11M44 5v11\"/><path class=\"v\" transform=\"translate(0 4)\" d=\"M32 46q-10-7-10-12 0-5 5-5 3 0 5 3 2-3 5-3 5 0 5 5 0 5-10 12z\"/>",
+"mond": "<path class=\"v\" d=\"M38 7Q14 11 14 33t26 23q10-1 15-9-20 3-26-12-4-16 9-28z\"/><path d=\"M50 12v10M45 17h10M56 30v6M53 33h6\"/>",
+"tasse": "<path d=\"M9 26h36v18q0 13-13 13H22Q9 57 9 44zM45 31h5q8 0 8 7t-8 7h-5\"/><path class=\"v\" transform=\"translate(-5 4)\" d=\"M32 46q-10-7-10-12 0-5 5-5 3 0 5 3 2-3 5-3 5 0 5 5 0 5-10 12z\"/><path class=\"a\" d=\"M20 18q-4-5 0-10M33 18q-4-5 0-10\"/>",
+"wahl": "<path d=\"M32 58V40M32 40Q32 26 14 24M32 40q0-14 18-16M20 17l-7 7 7 7M44 17l7 7-7 7\"/><circle class=\"v\" cx=\"32\" cy=\"10\" r=\"6\"/>",
+"essen": "<circle cx=\"32\" cy=\"34\" r=\"17\"/><path class=\"v\" transform=\"translate(0 -3)\" d=\"M32 46q-10-7-10-12 0-5 5-5 3 0 5 3 2-3 5-3 5 0 5 5 0 5-10 12z\"/><path d=\"M7 10v12q0 4 4 4v32M11 10v12M15 10v12q0 4-4 4M55 58V10q-6 5-6 18h6\"/>",
+"herz": "<path class=\"v\" transform=\"translate(-32 -46) scale(2)\" d=\"M32 46q-10-7-10-12 0-5 5-5 3 0 5 3 2-3 5-3 5 0 5 5 0 5-10 12z\"/>"
 };
 const STERN='<path class="v" d="M28 10q3 18 20 21-17 3-20 21-3-18-20-21 17-3 20-21z"/><path d="M51 6v12M45 12h12M53 46v8M49 50h8"/>';
 const pik=t=>`<svg class="pik" viewBox="0 0 64 64" aria-hidden="true">${Object.hasOwn(PIK,t)?PIK[t]:STERN}</svg>`;
+const idpik=id=>id.startsWith('e:')?id.slice(2):id;
 const ein=o=>o.k==='eigen'&&Object.hasOwn(NX,o.t||'')?NX[o.t]:E[o.k];
 const vliste=o=>{const e=ein(o);return e.b?['Licht dimmen',e.b,'Etwas zu trinken hinstellen',e.f?'Kondome bereitlegen':'Zimmer warm machen','Nachrichten stumm schalten']:VORB[o.k]};
 // Vorbereitung: fünf kleine Aufgaben je Einstieg. Kondome nur dort, wo Erotik folgen kann.
@@ -258,15 +273,67 @@ const ORT=['Auf einem Boot, das niemand mehr lenkt','In einer Bibliothek kurz vo
 const WER=['sucht er etwas in seiner Tasche und findet meinen Brief.','streift er wie zufällig meine Hand.','wette ich mit ihm, dass er nicht still halten kann.','tun wir so, als hätten wir uns gerade erst getroffen.','gebe ich ihm genau eine Minute.','erkenne ich ihn zuerst nur an seiner Stimme.','sitzt er mir gegenüber und schaut einen Moment zu lange.','bitte ich ihn, die Augen zu schließen.','haben wir ausgemacht, uns noch nicht zu berühren.','flüstere ich ihm etwas ins Ohr, das er nicht erwartet hat.','sage ich ihm, dass er sich nicht bewegen darf.','fragt er mich, was als Nächstes passiert.'];
 const NEIN=['Heute nicht. Ich hab dich lieb und finde dich anziehend, mein Kopf ist nur voll.'];
 const HELP=['Handy leise','Licht gedimmt','Warm genug','Etwas zu trinken da','Kurz geduscht','Leise Musik','Decke bereit','Tür zu','Nichts kratzt','Keine starken Gerüche'];
+// WhatsApp-Texte sind aus ihrer Sicht an ihn geschrieben: "ich" ist sie, "du" ist er. Wer eine Idee ändert, ändert hier mit.
+const MW={
+"naehe": "Ich möchte heute Nähe ohne Erotik, einfach zusammen sein.",
+"spueren": "Ich möchte, dass wir uns heute reihum spüren. Erst berührst du mich, nach der Hälfte berühre ich dich.",
+"massage": "Ich möchte, dass du mich heute massierst.",
+"hoeren": "Ich möchte heute mit dir ein erotisches Hörbuch hören.",
+"erzaehlen": "Ich möchte dir heute etwas erzählen. Ich führe, du hörst zu und genießt.",
+"schenken": "Ich möchte dir heute Zeit schenken. Du sagst mir, was du dir wünschst.",
+"Verbundene Augen": "Ich trage eine Augenbinde, und du überraschst mich langsam. Sprich zwischendurch leise mit mir.",
+"Du gibst die Ansagen": "Ich sage dir, was du tun sollst. Du machst genau das und wartest dann auf die nächste Ansage.",
+"Nicht bewegen": "Du hältst still, und ich versuche, dich aus der Ruhe zu bringen.",
+"Locker gefesselt": "Ich lege dir einen weichen Schal lose um die Handgelenke und bestimme, was passiert. Du kommst jederzeit selbst heraus.",
+"Um Erlaubnis bitten": "Du fragst mich vor jeder Berührung. Ich antworte mit Ja, Nein oder Warte.",
+"Zwei Fremde an der Bar": "Wir spielen, dass wir uns heute zum ersten Mal treffen. Du sprichst mich an.",
+"Drei Dinge sind erlaubt": "Ich nenne dir vorher drei Dinge, die du darfst. Du führst und bleibst genau dabei.",
+"Kussverbot": "Wir kommen uns nah, aber küssen ist verboten, bis ich das Verbot aufhebe.",
+"Der geheime Umschlag": "Jeder schreibt einen kleinen Auftrag für den anderen und steckt ihn in einen Umschlag. Ablehnen oder tauschen ist erlaubt.",
+"Warm und kalt": "Ich schließe die Augen, und du wechselst zwischen warmen Händen und einem kühlen Löffel.",
+"Der Würfel entscheidet": "Wir würfeln abwechselnd. Die erste Zahl bestimmt den Ort am Körper, die zweite die Art der Berührung. Wofür die Zahlen stehen, lege ich vorher fest.",
+"Malen auf dem Rücken": "Du malst mir mit dem Finger Bilder auf den Rücken, und ich rate. Nach drei Bildern tauschen wir.",
+"Blind verkosten": "Ich schließe die Augen und rate, was du mir zum Probieren gibst.",
+"Die andere Hand": "Wir berühren uns nur mit der Hand, die wir sonst nicht nehmen.",
+"Die Musik bestimmt": "Jedes neue Lied ändert, wie wir uns berühren.",
+"Lager im Wohnzimmer": "Wir bauen uns im Wohnzimmer eine Höhle aus Decken und Kissen und kriechen hinein.",
+"Eine davon ist erfunden": "Jeder erzählt zwei echte Fantasien oder Erinnerungen und eine erfundene. Der andere rät, welche erfunden ist.",
+"Ohne ein Wort": "Wir sprechen nicht, sondern zeigen uns alles mit Händen und Blicken. „Langsamer“ und „Genug“ darf jeder immer sagen.",
+"Nur im Kerzenlicht": "Wir haben nur Kerzenlicht und suchen uns mit den Händen.",
+"Alles in Zeitlupe": "Wir machen alles so langsam, wie es nur geht. Wer schneller wird, verliert."
+};
+const MMOM=[
+"Ich möchte dich umarmen, bis wir beide einmal tief ausgeatmet haben.",
+"Leg mir heute im Vorbeigehen kurz die Hand auf den Rücken. Ich mache es auch bei dir.",
+"Ich möchte beim Kaffee eine Minute lang mit dir Händchen halten.",
+"Ich möchte so mit dir sitzen, dass sich unsere Füße berühren.",
+"Ich möchte mich beim Kochen für einen Moment an dich lehnen.",
+"Ich möchte heute einen Abschiedskuss, der drei Sekunden länger dauert.",
+"Ich möchte meinen Kopf auf deinen Schoß legen, und jeder macht dabei sein eigenes Ding.",
+"Ich möchte, dass du mir die Hände eincremst.",
+"Ich möchte heute deinen Pullover tragen.",
+"Ich möchte zwei Minuten Rücken an Rücken mit dir liegen und den Atem spüren.",
+"Ich möchte mit dir etwas kochen, das keiner von uns je gekocht hat.",
+"Ich möchte mit dir in den nächsten Bus steigen, drei Stationen fahren und schauen, was dort ist.",
+"Ich möchte, dass wir uns gegenseitig etwas beibringen, das der andere nicht kann.",
+"Ich möchte mit dir ein Lied lang in der Küche tanzen, zu Musik, die wir nicht kennen.",
+"Ich möchte mit dir im Dunkeln eine Runde spazieren gehen, auf einem neuen Weg.",
+"Ich möchte mit dir etwas Kleines zusammenbauen, ohne Anleitung.",
+"Ich möchte, dass wir uns gegenseitig eine Seite aus einem fremden Buch vorlesen."
+];
+const MPLAN={naehe:'Nähe ohne Erotik',offen:'Zeit für uns, was daraus wird, ist offen',massage:'Du massierst mich',spueren:'Wir spüren uns reihum',hoeren:'Wir hören zusammen ein Hörbuch',erzaehlen:'Ich erzähle dir etwas',schenken:'Ich schenke dir Zeit'};
+// Diese Handgriffe macht sie selbst.
+const MEINS=['Dir drei Ansagen ausdenken','Drei erlaubte Dinge aufschreiben','Hörbuch aussuchen und laden'];
+const KOPF='*Nachricht von der App Ankommen*\n\n',FREU='\n\nIch freue mich auf dich und unsere gemeinsame Zeit.';
 const FEEL=['Gut','Ging so','Nicht meins'];
 const TAGE=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'],ZEIT=['Morgens','Nachmittags','Abends'],UHR=['08:00','15:00','20:30'];
 const PLAN={naehe:'Nähe ohne Erotik',offen:'Offenes Fenster',massage:'Er massiert mich',spueren:'Reihum spüren',hoeren:'Hörbuch zusammen',erzaehlen:'Ich erzähle',schenken:'Ich schenke ihm Zeit',lesen:'Zeit für mich'};
 const FUERIHN={naehe:'Nähe ohne Erotik',massage:'Ich massiere dich',spueren:'Reihum spüren',hoeren:'Hörbuch zusammen',erzaehlen:'Du erzählst mir etwas',schenken:'Du schenkst mir Zeit'};
-const ERTXT='Heute darfst du aussuchen, was wir zusammen machen. Schlag mir etwas vor, und ich sage dir, ob es passt.';
+
 const TITEL=['Zeit zu zweit','Abend für uns','Pause zusammen'];
 
 const MSG=[['{W}: nur wir zwei. Ich freu mich auf dich.','{W}. Handys weg, du und ich. Mehr brauche ich nicht.','Ich habe uns Zeit reserviert, {w}. Einfach nah sein.'],
-['Halt dir {w} frei. Warum, erfährst du dann.','{W}. Ich bestimme, wo wir anfangen.','Kleines Rätsel: Woran denke ich gerade? Auflösung {w}.'],
+['Halt dir bitte {w} 30 Minuten für uns frei.','{W}. Ich bestimme, wo wir anfangen.','Kleines Rätsel: Woran denke ich gerade? Auflösung {w}.'],
 ['Ich denke gerade an deine Hände. Wir sehen uns {w}.','{W}. Ohne Eile. Ich sage dir, wo du anfangen darfst.','Mir geht seit Stunden etwas durch den Kopf. Ich flüstere es dir ins Ohr, {w}.']];
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const wd=()=>(new Date().getDay()+6)%7,today=()=>new Date().toDateString();
@@ -344,12 +411,17 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify({S,R,V:R||KEEP.include
 const go=(v,root)=>{if(root)hist=[];else hist.push(V);V=v;ov='';draw();scrollTo(0,0);$('m').querySelector('h1')?.focus({preventScroll:true})};
 const btn=(a,x,t,c='alt')=>`<button class="${c}" data-a="${a}" data-x="${esc(x)}">${t}</button>`;
 const row=(a,x,b,s)=>btn(a,x,`<b>${b}</b><span>${s}</span>`,'row');
-const kitz=(t,a,x)=>`<div class="kit">${a==='ndel'||x.startsWith('e:')&&Object.hasOwn(NX,t)?pik(t):''}<b>${esc(t)}</b><button class="link" data-a="${a}" data-x="${esc(x)}" aria-label="${esc(t)} löschen">Löschen</button></div>`;
+const kitz=(t,a,x)=>`<div class="kit">${pik(a==='edel'?idpik(x):x)}<b>${esc(t)}</b><button class="link" data-a="${a}" data-x="${esc(x)}" aria-label="${esc(t)} löschen">Löschen</button></div>`;
 const chips=(a,l,on)=>`<div class="chips">${l.map(([x,t])=>`<button data-a="${a}" data-x="${esc(x)}" aria-pressed="${!!on(x)}">${esc(t)}</button>`).join('')}</div>`;
 const H=t=>`<h1 tabindex="-1">${t}</h1>`;
 const time=n=>n?n+' Minuten':'Ohne Zeit';
 const card=id=>{const l=S.log.find(e=>idn(e)===id);return row('wahl',id,esc(iname(id)),(ein(zu(id)).s||'Eure eigene Idee.')+(l&&l.f===0?' Zuletzt war das gut.':''))};
-const agree=()=>{const e=ein(V);if(e.solo)return 'Ich nehme mir gerade etwas Zeit nur für mich. Bis später!';return `Meine Idee für heute: ${V.t||e.nt}, 30 Minuten.\n${e.b?e.s+'\n':''}${S.nein.trim()?'\nDas möchte ich nicht: '+S.nein.trim()+'\n':''}${S.must.trim()?'\nWichtig für mich: '+S.must.trim()+'\n':''}${S.aft.length?'\nDanach tut mir gut: '+S.aft.map(i=>AFT[i]).join(', ')+'.\n':''}\nSage ich „langsamer“, wird es ruhiger. Sage ich „genug“, ist Schluss, ohne Nachfragen.\n${e.note}`};
+const mtitel=t=>t==='Du gibst die Ansagen'?'Ich gebe die Ansagen':t,mname=id=>zu(id).t?mtitel(zu(id).t):MPLAN[id];
+const wunsch=o=>o.k!=='eigen'?MW[o.k]:`Für heute wünsche ich mir: ${mtitel(o.t)}${/[.!?]$/.test(o.t)?'':'.'}${Object.hasOwn(MW,o.t)&&Object.hasOwn(NX,o.t)?' '+MW[o.t]:''}`;
+const wir=t=>t.replace('was ihr braucht','was wir brauchen');
+const agree=()=>{const e=ein(V);if(e.solo)return 'Ich nehme mir gerade etwas Zeit nur für mich. Bis später!';return `${wunsch(V)} Dauer: 30 Minuten.\n\nFolgende Vorbereitung ist dazu nötig:\n${vliste(V).map(t=>'- '+(MEINS.includes(t)?t.replace(/^Dir d/,'D')+' (mache ich)':wir(t))).join('\n')}\n${S.nein.trim()?'\nDas möchte ich nicht: '+S.nein.trim():''}${S.must.trim()?'\nWichtig für mich: '+S.must.trim():''}${S.aft.length?'\nDanach tut mir gut: '+S.aft.map(i=>AFT[i]).join(', ')+'.':''}${S.nein.trim()||S.must.trim()||S.aft.length?'\n':''}\nSage ich „langsamer“, wird es ruhiger. Sage ich „genug“, ist sofort Schluss, ohne Nachfragen. ${e.note}`+FREU};
+// Nur was noch offen ist und nicht sie selbst macht.
+const offen5=()=>{const o=vor5();return vliste(V).filter((t,i)=>!o.includes(i)&&!MEINS.includes(t))};
 // Montag dieser Woche. Der Wochenplan wiederholt sich und wird einmal pro Woche mit einem Tipp bestätigt.
 const montag=()=>{const n=new Date();return iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-wd()))};
 const plan=i=>S.week[i]?`${ZEIT[S.week[i].z].toLowerCase()}, ${esc(pname(S.week[i].k))}`:'';
@@ -369,8 +441,8 @@ const clean=o=>{if(!o||typeof o!=='object'||!Array.isArray(o.log))return null;co
  d.week={};for(const i in o.week||{})if(+i>=0&&+i<7&&o.week[i]&&(Object.hasOwn(PLAN,o.week[i].k)&&!d.aus.includes(o.week[i].k)||d.eig.some(t=>'e:'+t===o.week[i].k))&&[0,1,2].includes(o.week[i].z))d.week[+i]={k:o.week[i].k,z:o.week[i].z};
  return d};
 // Die nächsten sieben Tage ab heute, ohne "Zeit für mich".
-const wtage=()=>{const n=new Date();return TAGE.map((_,x)=>(wd()+x)%7).map((i,x)=>[new Date(n.getFullYear(),n.getMonth(),n.getDate()+x),i,S.week[i]]).filter(([,,d])=>d&&d.k!=='lesen').map(([t,i,d])=>[`${TAGE[i]}, ${t.getDate()}.${t.getMonth()+1}., ${UHR[d.z]} Uhr`,pname(d.k)])};
-const wtext=()=>'Unsere Woche steht:\n\n'+wtage().map(([t,p])=>`${t}: ${p}`).join('\n')+'\n\nReserviert sind je 30 Minuten. Das ist keine Zusage, wir schauen am Tag selbst, was passt.';
+const wtage=()=>{const n=new Date();return TAGE.map((_,x)=>(wd()+x)%7).map((i,x)=>[new Date(n.getFullYear(),n.getMonth(),n.getDate()+x),i,S.week[i]]).filter(([,,d])=>d&&d.k!=='lesen').map(([t,i,d])=>[`${TAGE[i]}, ${t.getDate()}.${t.getMonth()+1}., ${UHR[d.z]} Uhr`,pname(d.k),d.k])};
+const wtext=()=>'Das ist unser Plan für die nächsten sieben Tage:\n\n'+wtage().map(([t,,id])=>`- ${t}: ${mname(id)}`).join('\n')+'\n\nReserviert sind je 30 Minuten. Das ist keine Zusage, wir schauen am Tag selbst, was passt.'+FREU;
 const bag=(n,l)=>{let b=S.bag[n];if(!Array.isArray(b)||!b.length)b=l.map((_,i)=>i).sort(()=>Math.random()-.5);b=b.filter(i=>i<l.length);const i=b.pop();S.bag[n]=b;return l[i]??l[0]};
 const story=()=>bag('ort',ORT)+' … '+bag('wer',WER);
 const vor5=()=>S.vb&&S.vb.d===today()&&S.vb.k===V.k&&S.vb.t===(V.t||'')?S.vb.l:[];
@@ -444,9 +516,9 @@ punkte:()=>{const o=S.gs.filter(g=>!g.ok),x=S.gs.filter(g=>g.ok);return H(`${S.p
  +`<label for="lohn">Gutschein ändern</label><input id="lohn" data-s="lohn" maxlength="160" value="${esc(S.lohn)}">`},
 nein:()=>H('Gut, dass du es weißt.')+`<p>Mehr musst du nicht tun. Wenn er es wissen soll, kannst du das hier teilen:</p><div class="note">${NEIN[0]}</div>`+btn('home','','Fertig','go')+waBtn('nteil',''),
 moment:()=>H('Ein kleiner Moment')+`<p class="note">${V.m}</p><p class="soft">Ohne Hintergedanken. Danach geht der Tag einfach weiter.</p>`+btn('home','','Fertig','go')+btn('mom','','Lieber etwas anderes')+waBtn('kteil','','link'),
-entry:()=>{const e=ein(V),b=V.k==='lesen'?S.book:V.k==='hoeren'?S.audio:'';return (e.b?`<div>${pik(V.t)}</div>`:'')+H(V.t?esc(V.t):e.t)+(e.min?`<p class="soft">${e.b?e.s+' ':''}30 Minuten.</p>`:'')+`<dl><dt>Deine Aufgabe</dt><dd>${e.du}</dd><dt>${e.solo?'Dein Partner':'Seine Aufgabe'}</dt><dd>${e.er}</dd><dt>So endet es</dt><dd>${e.end}</dd></dl>`+(b?`<p>Liegt bereit: <b>${esc(b)}</b></p>`:'')
+entry:()=>{const e=ein(V),b=V.k==='lesen'?S.book:V.k==='hoeren'?S.audio:'';return `<div>${pik(V.t||V.k)}</div>`+H(V.t?esc(V.t):e.t)+(e.min?`<p class="soft">${e.b?e.s+' ':''}30 Minuten.</p>`:'')+`<dl><dt>Deine Aufgabe</dt><dd>${e.du}</dd><dt>${e.solo?'Dein Partner':'Seine Aufgabe'}</dt><dd>${e.er}</dd><dt>So endet es</dt><dd>${e.end}</dd></dl>`+(b?`<p>Liegt bereit: <b>${esc(b)}</b></p>`:'')
  +(V.va?`<div class="note"><b>Wenn du magst:</b> ${V.va}</div>`:'')+btn('page','vorb','Weiter','go')+waBtn('ateil')},
-vorb:()=>{const l=vliste(V),o=vor5(),n=o.length===5;return H('Mach es dir leicht')+`<p class="soft">Fünf kleine Handgriffe${V.k==='lesen'?'':'. Vorbereitet heißt nicht versprochen'}. Du kannst jederzeit weiter.</p>`+l.map((t,i)=>`<button class="row chk" data-a="vb" data-x="${i}" aria-pressed="${o.includes(i)}"><i aria-hidden="true">${o.includes(i)?'✓':''}</i><b>${t}</b></button>`).join('')+`<p role="status" class="zm">${n?'Alles bereit.'+(V.vp?' Das gibt 1 Punkt.':''):o.length+' von 5'}</p>`+(V.vp?neuGut():'')+btn('page','an','Weiter','go')+(V.k==='lesen'||n?'':btn('vteil','','Liste per WhatsApp teilen','link'))},
+vorb:()=>{const l=vliste(V),o=vor5(),n=o.length===5;return H('Mach es dir leicht')+`<p class="soft">Fünf kleine Handgriffe${V.k==='lesen'?'':'. Vorbereitet heißt nicht versprochen'}. Du kannst jederzeit weiter.</p>`+l.map((t,i)=>`<button class="row chk" data-a="vb" data-x="${i}" aria-pressed="${o.includes(i)}"><i aria-hidden="true">${o.includes(i)?'✓':''}</i><b>${t}</b></button>`).join('')+`<p role="status" class="zm">${n?'Alles bereit.'+(V.vp?' Das gibt 1 Punkt.':''):o.length+' von 5'}</p>`+(V.vp?neuGut():'')+btn('page','an','Weiter','go')+(V.k==='lesen'||!offen5().length?'':btn('vteil','','Liste per WhatsApp teilen','link'))},
 an:()=>H('Erst ankommen')+[['Mach es dir gemütlich.','Dimme das Licht, mach eine Kerze an, nimm dir eine Decke.'],['Atme tief durch.','Ganz langsam ein und wieder aus.']].map(([t,u],i)=>`<button class="row chk" data-a="tick" data-x="${i}" aria-pressed="${V.tick.includes(i)}"><i aria-hidden="true">${V.tick.includes(i)?'✓':''}</i><div><b>${t}</b><span>${u}</span></div></button>`).join('')+'<p class="wish">Ich wünsche dir eine schöne Zeit!</p>'+btn('start','','Los geht es','go'),
 run:()=>{const e=E[R.k];return H(R.pause?'Pause':'<span id="left"></span>')+(R.pause?'<p>Es passiert nichts, bis du weiter magst.</p>'+btn('pause','','Weiter','go'):`<p id="du">${duty()}</p>${R.va?`<p class="soft">Wenn du magst: ${esc(R.va)}</p>`:''}`)
  +(R.k==='erzaehlen'&&!R.pause?`<div class="note">${R.story}</div>`+btn('story','','Anderer Anfang','link'):'')
@@ -473,8 +545,18 @@ const tick=()=>{if(V.p==='over')return sun(1);if(V.p!=='run'||!R)return sun(V.p=
  sun(1-l/(R.min*6e4));if($('left')){const m=Math.ceil(l/6e4);$('left').textContent=m>1?`Noch ${m} Minuten`:'Noch eine Minute';const d=duty();if($('du').textContent!==d){$('du').textContent=d;tone()}}};
 const begin=(k,min,va,t)=>{try{ac??=new AudioContext();ac.resume()}catch{}awake();S.vb=null;R={k,min,end:Date.now()+min*6e4,pause:false,story:k==='erzaehlen'?story():'',va:va||'',t};go({p:'run'},1)};
 const copy=async(t,b)=>{try{await navigator.clipboard.writeText(t);b.dataset.old??=b.textContent;b.textContent='Kopiert';setTimeout(()=>b.textContent=b.dataset.old,1600)}catch{b.textContent='Kopieren ging nicht. Bitte Text markieren.'}};
-// Öffnet WhatsApp mit fertigem Text. Empfänger wählen und absenden macht sie dort selbst.
-const teil=t=>Object.assign(document.createElement('a'),{href:'https://wa.me/?text='+encodeURIComponent(t),target:'_blank',rel:'noopener'}).click();
+// Bildkarte zur Nachricht: Piktogramm und eine Zeile. Der volle Text geht als Bildunterschrift mit.
+const karte=async(p,zeile)=>{const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" viewBox="-3 -3 70 70"><style type="text/css">*{fill:none;stroke:#10262d;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.v{fill:#ff9a78;stroke:#ff9a78}.a{stroke:#ff9a78}.p,.p *{fill:#10262d;stroke:none}.x,.x *{fill:#10262d;stroke:none}</style>${Object.hasOwn(PIK,p)?PIK[p]:STERN}</svg>`;
+ const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(svg);await im.decode();const c=document.createElement('canvas');c.width=c.height=1080;const g=c.getContext('2d'),F=getComputedStyle(document.body).fontFamily;
+ g.fillStyle='#fff3ea';g.fillRect(0,0,1080,1080);g.fillStyle='#ff9a78';g.fillRect(0,0,1080,18);g.fillStyle='#10262d';g.textAlign='center';g.font='500 38px '+F;g.fillText('Nachricht von der App Ankommen',540,110);g.drawImage(im,260,170,560,560);
+ let px=68,l;do{g.font=`600 ${px}px ${F}`;l=[''];for(const w of zeile.split(/\s+/)){const n=(l.at(-1)+' '+w).trim();if(l.at(-1)&&g.measureText(n).width>920)l.push(w);else l[l.length-1]=n}px-=6}while(l.length>3&&px>30);
+ l.slice(0,4).forEach((t,i)=>g.fillText(t,540,(l.length>1?850:890)+i*(px+22),960));return new File([await new Promise(r=>c.toBlob(r,'image/png'))],'ankommen.png',{type:'image/png'})};
+// Mit Bild über das Teilen-Menü des Handys. Kann das Gerät das nicht, öffnet sich WhatsApp nur mit dem Text. Absenden macht sie immer selbst.
+// Auf iPhone und iPad geht beim Teilen von Bild und Text der Text leicht verloren (WebKit-Fehler 251500), dort daher nur Text.
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const nurText=t=>Object.assign(document.createElement('a'),{href:'https://wa.me/?text='+encodeURIComponent(KOPF+t),target:'_blank',rel:'noopener'}).click();
+const teil=async(t,p,zeile)=>{let d=null;try{if(p&&!IOS&&navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]}))d={files:[await karte(p,zeile)],text:KOPF+t}}catch{}
+ if(!d)return nurText(t);try{await navigator.share(d)}catch(e){if(e.name!=='AbortError')nurText(t)}};
 const waBtn=(a,x='',c='alt')=>btn(a,x,'Per WhatsApp teilen',c);
 const flip=(a,x)=>a.includes(x)?a.filter(i=>i!==x):[...a,x].sort((p,q)=>p-q);
 const A={
@@ -485,7 +567,7 @@ termin:x=>{const n=new Date(),i=x===''?null:+x,w=i===null?null:S.week[i],d=new D
 
 fest:()=>{const e=!V.d||!V.t?'Bitte Tag und Uhrzeit wählen.':beg()<new Date()?'Diese Zeit ist schon vorbei. Wähle eine spätere.':'';if(e){$('err').textContent=e;return}go({...V,p:'fest'})},
 zumsg:()=>{const n={...V,p:'msg',ton:V.k==='naehe'?0:1,mi:V.k==='naehe'?2:0};hist.push(V);V=n;V.x=mtext();draw();scrollTo(0,0)},
-neumsg:()=>{V.mi=(V.mi+1)%3;if(!V.mi&&V.k!=='naehe')V.ton=(V.ton+1)%3;V.x=mtext();draw()},kopie:()=>{navigator.clipboard?.writeText(ktext()).catch(()=>{})},kteil:()=>teil('Lust auf einen kleinen Moment? '+V.m),iteil:()=>teil('Darauf bin ich neugierig: '+V.w),mteil:()=>teil(V.x),nteil:()=>teil(NEIN[0]),gteil:()=>teil(gtext()),wteil:()=>teil(wtext()),
+neumsg:()=>{V.mi=(V.mi+1)%3;if(!V.mi&&V.k!=='naehe')V.ton=(V.ton+1)%3;V.x=mtext();draw()},kopie:()=>{navigator.clipboard?.writeText(ktext()).catch(()=>{})},kteil:()=>teil((MMOM[MOM.concat(NEU).indexOf(V.m)]||V.m)+'\n\nHast du Lust?','tasse','Ein kleiner Moment für uns'),iteil:()=>teil('Darauf bin ich neugierig: '+V.w+'\n\nWas meinst du dazu? Es muss nicht heute sein.','wunsch','Darauf bin ich neugierig'),mteil:()=>teil(V.x.trim()+FREU,'kalender','Zeit für uns '+wann()),nteil:()=>teil(NEIN[0],'mond','Heute nicht'),gteil:()=>teil(gtext(),'herz','Was mir guttut'),wteil:()=>teil(wtext(),'kalender','Unsere Woche'),
 tag:x=>go({p:'tag',i:+x}),res:()=>A.was('offen'),anpassen:()=>{V.mehr=1;draw()},was:k=>{const o=S.week[V.i];if(k)S.week[V.i]={k,z:o?o.z:2};else delete S.week[V.i];if(V.i===wd())S.skip=S.fertig='';draw()},wann:x=>{S.week[V.i].z=+x;draw()},
 muster:()=>{const k=da('naehe')?'naehe':'offen';S.week={1:{k,z:2},4:{k:'offen',z:2},6:{k,z:1}};V.p==='woche'?draw():go({p:'woche'})},passt:()=>{S.wk=montag();go({p:wtage().length?'steht':'home'},1)},
 ics:()=>{const n=new Date(),z=d=>iso(d).replace(/-/g,'')+'T'+p2(d.getHours())+p2(d.getMinutes())+'00',l=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ankommen//DE','CALSCALE:GREGORIAN'];
@@ -515,7 +597,7 @@ wzieh:()=>{const l=S.wish.filter(t=>t!==V.w);V.w=pick(l.length?l:S.wish);draw();
 bcopy:(x,b)=>copy(JSON.stringify(S),b),bload:()=>{let d=null;try{d=clean(JSON.parse(V.bx))}catch{}if(!d){$('berr').textContent='Das ist keine gültige Sicherung. Es wurde nichts geändert.';return}S=d;go({p:'ich'},1)},
 vor:id=>go({p:'vor',art:'e',...zu(id)}),
 zufall:()=>{const l=vorrat(),jetzt=V.p==='vor'?idn(V):'',r=l.filter(id=>id!==jetzt),id=pick(r.length?r:l);if(!id)return go({p:'kit'});const n={p:'vor',art:'z',zw:V.p==='vor',...zu(id)};if(V.p==='vor'){V=n;draw()}else go(n)},
-annehmen:()=>V.t?go({p:'entry',k:V.k,t:V.t,min:30,tick:[]}):A.entry(V.k),erteil:()=>teil(ERTXT),
+annehmen:()=>V.t?go({p:'entry',k:V.k,t:V.t,min:30,tick:[]}):A.entry(V.k),erteil:()=>teil('Heute darfst du aussuchen, was wir zusammen machen. Zur Auswahl steht:\n'+ideen().map(id=>'- '+(zu(id).t?mname(id):FUERIHN[id])).join('\n')+'\n\nAntworte mir einfach mit deiner Wahl. Ich sage dir dann, ob es für mich passt.'+FREU,'wahl','Heute darfst du aussuchen'),
 mutn:()=>{V=neues(V);draw();scrollTo(0,0)},mutx:()=>{S.brav=!S.brav;draw()},mutf:x=>{V.f=+x;V.hin='';V.eu=null;draw()},
 nadd:()=>{const t=(V.en||'').trim(),f=V.f??1;V.hin='';V.eu=null;if(t){S.naus=S.naus.filter(x=>x!==t);if(!topf(0).concat(topf(1)).includes(t))S.neig.push({t,f});S.bag.frech=S.bag.exper=[];V.en='';V.hin=`„${t}“ ist jetzt dabei.`}draw()},
 // Gilt überall: Steht der Eintrag auch in "Unsere Ideen" oder im Plan, verschwindet er dort mit.
@@ -528,9 +610,9 @@ edel:id=>{const{eig,aus,week,vb,puz}=S;V.eu=stand();if(zu(id).t)S.eig=eig.filter
  let n=0;for(const i in week)if(week[i].k===id){n++;if(id==='lesen')delete week[i];else week[i].k='offen'}if(vb&&idn(vb)===id)S.vb=null;if(puz?.ziel===id)delete puz.ziel;
  V.hin=`„${iname(id)}“ ist gelöscht.`+(n?id==='lesen'?' Die geplanten Tage sind jetzt frei.':' Im Wochenplan steht dort jetzt „Offenes Fenster“.':'');draw()},
 eundo:()=>{const{ziel,...o}=JSON.parse(V.eu);Object.assign(S,o);if(S.puz&&ziel)S.puz.ziel=ziel;S.bag.frech=S.bag.exper=[];V.eu=null;V.hin='';draw()},ealt:()=>{S.aus=[];V.eu=null;V.hin='Die Vorlagen sind wieder da.';draw()},
-gzeig:i=>teil('Ich habe 100 Punkte gesammelt und löse ein: '+S.gs[i].t.replace(/\.$/,'')+'.'),gein:i=>{S.gs[i].ok=true;draw()},
-ateil:()=>teil(agree()),vb:x=>{const l=flip(vor5(),+x);S.vb=l.length?{k:V.k,t:V.t||'',va:V.va||'',l,d:today()}:null;if(l.length===5){const pt=einmal('vtag',PR);if(pt){V.vp=1;punkte(pt);V.gut=S.pts<pt}}draw()},
-vteil:()=>teil('Kannst du das für uns vorbereiten?\n\n'+vliste(V).map(t=>'- '+t).join('\n')+(V.k==='lesen'?'':'\n\nVorbereitet heißt nicht versprochen.')),
+gzeig:i=>teil('Ich habe 100 Punkte gesammelt und löse meinen Gutschein ein: '+S.gs[i].t.trim().replace(/\.$/,'')+'.'+FREU,'essen','Mein Gutschein'),gein:i=>{S.gs[i].ok=true;draw()},
+ateil:()=>teil(agree(),V.t||V.k,V.k==='lesen'?'Etwas Zeit nur für mich':mname(idn(V))),vb:x=>{const l=flip(vor5(),+x);S.vb=l.length?{k:V.k,t:V.t||'',va:V.va||'',l,d:today()}:null;if(l.length===5){const pt=einmal('vtag',PR);if(pt){V.vp=1;punkte(pt);V.gut=S.pts<pt}}draw()},
+vteil:()=>teil(`${wunsch(V)}\n\nKannst du dafür bitte noch vorbereiten:\n${offen5().map(t=>'- '+wir(t)).join('\n')}\n\nVorbereitet heißt nicht versprochen.`+FREU,V.t||V.k,mname(idn(V))),
 weiter:()=>!S.vb.l.length?A.wahl(idn(S.vb)):go({p:'vorb',k:S.vb.k,t:S.vb.t,va:S.vb.va,min:E[S.vb.k].min,tick:[]}),
 tick:x=>{V.tick=flip(V.tick,+x);draw()},
 start:()=>begin(V.k,E[V.k].min,V.va,V.t),more:()=>begin(V.k,V.min,'',V.t),
