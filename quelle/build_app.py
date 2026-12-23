@@ -1,0 +1,36 @@
+"""Erzeugt die installierbare Handy-Version aus index.html. Aufruf: python3 build_app.py ZIELORDNER"""
+import sys, json, hashlib, pathlib
+here = pathlib.Path(__file__).parent
+out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+s = (here / 'index.html').read_text()
+def swap(a, b):
+    global s
+    assert s.count(a) == 1, a
+    s = s.replace(a, b)
+i = s.index('<meta name="claude:search"'); s = s[:i] + s[s.index('\n', i) + 1:]
+i = s.index('<link rel="stylesheet"'); j = s.index('\n', i)
+s = s[:i] + '''<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0e3a45">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">''' + s[j:]
+swap('<style>', "<style>\n@font-face{font-family:Lexend;src:url(lexend.woff2) format('woff2');font-weight:100 900;font-display:swap}")
+swap('<main id="m"', '<script>window.PUSH=true</script><main id="m"')
+swap('</body>', "<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');navigator.storage?.persist?.().catch(()=>{})</script></body>")
+(out / 'index.html').write_text(s)
+for f in ('lexend.woff2', 'icon-192.png', 'icon-512.png'):
+    (out / f).write_bytes((here / 'assets' / f).read_bytes())
+(out / 'manifest.webmanifest').write_text(json.dumps({
+    'name': 'Sanft ankommen', 'short_name': 'Ankommen', 'lang': 'de', 'id': './', 'start_url': './', 'scope': './',
+    'display': 'standalone', 'background_color': '#0e3a45', 'theme_color': '#0e3a45',
+    'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': p} for n in (192, 512) for p in ('any', 'maskable')]}, ensure_ascii=False, indent=1))
+v = hashlib.sha256(s.encode()).hexdigest()[:10]
+(out / 'sw.js').write_text('''const C='ankommen-%s',F=['./','lexend.woff2','manifest.webmanifest','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('ankommen-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+// Seite: zuerst Netz, damit Updates beim naechsten Oeffnen da sind; ohne Netz aus dem Speicher.
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+ if(e.request.mode==='navigate')e.respondWith(fetch(e.request,{cache:'no-cache',signal:AbortSignal.timeout(4000)}).then(r=>{if(!r.ok)throw 0;const k=r.clone();e.waitUntil(caches.open(C).then(c=>c.put('./',k)));return r}).catch(()=>caches.match('./')));
+ else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(self.registration.showNotification(d.titel||'Ein Rätsel wartet',{body:d.text||'Magst du kurz knobeln?',icon:'icon-192.png',tag:'raetsel',data:d.ziel||''}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const h=e.notification.data;e.waitUntil(self.clients.matchAll({type:'window'}).then(l=>{if(l[0]){l[0].postMessage(h);return l[0].focus()}return self.clients.openWindow('./'+h)}))});
+''' % v)
+(out / '.nojekyll').write_text('')
+print('fertig', v)

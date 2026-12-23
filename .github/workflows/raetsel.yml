@@ -1,0 +1,30 @@
+name: Rätsel-Nachricht
+on:
+  schedule:
+    - cron: '23 17 * * *' # 18:23 Uhr im Winter, 19:23 Uhr im Sommer
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung ab. Ein Eintrag pro Monat hält ihn aktiv.
+      - name: Zeitplan aktiv halten
+        run: |
+          monat=$(date -u +%Y-%m)
+          if [ "$(cat .aktiv 2>/dev/null)" != "$monat" ]; then
+            echo "$monat" > .aktiv
+            git config user.name github-actions
+            git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+            git add .aktiv && git commit -m "Zeitplan aktiv halten" && git push
+          fi
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts
+      - run: node senden.mjs
+        env:
+          PUSH_CODE: ${{ secrets.PUSH_CODE }}
+          KONTAKT_URL: https://github.com/${{ github.repository }}
+          SOFORT: ${{ github.event_name == 'workflow_dispatch' }}
