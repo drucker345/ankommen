@@ -1,17 +1,43 @@
-name: Rätsel-Nachricht
+name: Nachrichten
 on:
-  schedule:
-    - cron: '23 17 * * *' # 18:23 Uhr im Winter, 19:23 Uhr im Sommer
+  schedule: # UTC. Früher Start, weil GitHub oft verspätet beginnt. senden.mjs wartet auf die genaue Uhrzeit. Der zweite Lauf ist Ersatz.
+    - cron: '37 3 * * *'
+    - cron: '23 4 * * *'
+    - cron: '37 15 * * *'
+    - cron: '23 16 * * *'
   workflow_dispatch:
+    inputs:
+      art:
+        description: Welche Nachricht sofort testen?
+        type: choice
+        options: [abend, morgen]
+        default: abend
 permissions:
   contents: write
+  actions: read
 jobs:
   senden:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     steps:
+      # Läuft für dieselbe Tageshälfte schon ein früherer geplanter Lauf oder war er erfolgreich, ist dieser überflüssig.
+      - name: Doppelten Versand vermeiden
+        id: pruefen
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(date -u +%F)
+          if [ "$(date -u +%H)" -lt 12 ]; then von=00 bis=11; else von=12 bis=23; fi
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/raetsel.yml/runs?event=schedule&created=${tag}T${von}:00:00Z..${tag}T${bis}:59:59Z&per_page=20" \
+            --jq "[.workflow_runs[] | select(.id < $GITHUB_RUN_ID and (.status != \"completed\" or .conclusion == \"success\"))] | length")
+          echo "Frühere Läufe: $n"
+          if [ "$n" -gt 0 ]; then echo "schon=ja" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.pruefen.outputs.schon != 'ja'
       # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung ab. Ein Eintrag pro Monat hält ihn aktiv.
       - name: Zeitplan aktiv halten
+        if: steps.pruefen.outputs.schon != 'ja'
         run: |
           monat=$(date -u +%Y-%m)
           if [ "$(cat .aktiv 2>/dev/null)" != "$monat" ]; then
@@ -21,11 +47,15 @@ jobs:
             git add .aktiv && git commit -m "Zeitplan aktiv halten" && git push
           fi
       - uses: actions/setup-node@v4
+        if: steps.pruefen.outputs.schon != 'ja'
         with: { node-version: 22 }
       - run: npm ci --ignore-scripts
+        if: steps.pruefen.outputs.schon != 'ja'
       - run: node senden.mjs
+        if: steps.pruefen.outputs.schon != 'ja'
         env:
           PUSH_CODE: ${{ secrets.PUSH_CODE }}
           PUSH_CODE_2: ${{ secrets.PUSH_CODE_2 }}
           KONTAKT_URL: https://github.com/${{ github.repository }}
           SOFORT: ${{ github.event_name == 'workflow_dispatch' }}
+          ART: ${{ inputs.art }}

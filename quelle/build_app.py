@@ -29,7 +29,12 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.al
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
  if(e.request.mode==='navigate')e.respondWith(fetch(e.request,{cache:'no-cache',signal:AbortSignal.timeout(4000)}).then(r=>{if(!r.ok)throw 0;const k=r.clone();e.waitUntil(caches.open(C).then(c=>c.put('./',k)));return r}).catch(()=>caches.match('./')));
  else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
-self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(self.registration.showNotification(d.titel||'Ein Rätsel wartet',{body:d.text||'Magst du kurz knobeln?',icon:'icon-192.png',tag:'raetsel',data:d.ziel||''}))});
+// Die Morgennachricht entsteht auf dem Handy aus dem dort gespeicherten Plan. Darin stehen nur Uhrzeiten, keine Inhalte.
+const morgen=async()=>{let p=null;try{p=await(await(await caches.open('sanft-plan')).match('./tagesplan')).json()}catch{}
+ const n=new Date(),d=p&&p.w[(n.getDay()+6)%%7];if(!p||!Object.keys(p.w).length)return'Magst du heute eure Woche planen? Es geht in kleinen Schritten.';
+ const m=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%%7),z=x=>String(x).padStart(2,'0'),neu=p.wk!==m.getFullYear()+'-'+z(m.getMonth()+1)+'-'+z(m.getDate());
+ return(d?`Heute um ${d.u} Uhr: ${d.s?'Zeit für dich':'Zeit zu zweit'}. Dazu drei kleine Momente.`:'Heute ist nichts Großes geplant. Drei kleine Momente reichen, zusammen etwa 5 Minuten.')+(neu?' Passt euer Wochenplan noch?':'')};
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}const f=d.art==='morgen';e.waitUntil((async()=>self.registration.showNotification(d.titel||'Ein Rätsel wartet',{body:f?await morgen():d.text||'Magst du kurz knobeln?',icon:'icon-192.png',tag:f?'morgen':'raetsel',data:d.ziel||''}))())});
 self.addEventListener('notificationclick',e=>{e.notification.close();const h=e.notification.data;e.waitUntil(self.clients.matchAll({type:'window'}).then(l=>{if(l[0]){l[0].postMessage(h);return l[0].focus()}return self.clients.openWindow('./'+h)}))});
 ''' % v)
 (out / '.nojekyll').write_text('')
