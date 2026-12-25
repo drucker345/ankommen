@@ -18,6 +18,34 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      # Nur Ja oder Nein, nie Werte: Hilft, wenn der Token unter einem anderen Namen liegt.
+      - name: Namen prüfen
+        run: |
+          echo "Unter Variables: ${{ vars.CLOUDFLARE_API_TOKEN != '' }}"
+          echo "PUSH_CODE unverändert: ${{ startsWith(secrets.PUSH_CODE, 'eyJhYm8i') }}"
+          echo "PUSH_CODE_2 unverändert: ${{ startsWith(secrets.PUSH_CODE_2, 'eyJhYm8i') }}"
+          echo "CLOUDFLARE_API_TOKENS: ${{ secrets.CLOUDFLARE_API_TOKENS != '' }}"
+          echo "CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_TOKEN != '' }}"
+          echo "CLOUDFLARE_API: ${{ secrets.CLOUDFLARE_API != '' }}"
+          echo "CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY != '' }}"
+          echo "CLOUDFLARE_KEY: ${{ secrets.CLOUDFLARE_KEY != '' }}"
+          echo "CLOUDFLARE_SECRET: ${{ secrets.CLOUDFLARE_SECRET != '' }}"
+          echo "CLOUDFLARE: ${{ secrets.CLOUDFLARE != '' }}"
+          echo "CLOUDFARE_API_TOKEN: ${{ secrets.CLOUDFARE_API_TOKEN != '' }}"
+          echo "CLOUDFLARE_APITOKEN: ${{ secrets.CLOUDFLARE_APITOKEN != '' }}"
+          echo "CLOUDFLAREAPITOKEN: ${{ secrets.CLOUDFLAREAPITOKEN != '' }}"
+          echo "CLOUDFLARE_API_TOKEN_1: ${{ secrets.CLOUDFLARE_API_TOKEN_1 != '' }}"
+          echo "CLOUDFLARE_API_TOKE: ${{ secrets.CLOUDFLARE_API_TOKE != '' }}"
+          echo "CLOUDFLARE_WORKERS_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN != '' }}"
+          echo "CF_API_TOKEN: ${{ secrets.CF_API_TOKEN != '' }}"
+          echo "CF_TOKEN: ${{ secrets.CF_TOKEN != '' }}"
+          echo "API_TOKEN: ${{ secrets.API_TOKEN != '' }}"
+          echo "API_TOKENS: ${{ secrets.API_TOKENS != '' }}"
+          echo "API_KEY: ${{ secrets.API_KEY != '' }}"
+          echo "TOKEN: ${{ secrets.TOKEN != '' }}"
+          echo "SECRET: ${{ secrets.SECRET != '' }}"
+          echo "ANKOMMEN: ${{ secrets.ANKOMMEN != '' }}"
+          echo "PUSH_CODE_3: ${{ secrets.PUSH_CODE_3 != '' }}"
       # Findet das Konto zum Token und legt beim ersten Mal eine neutrale workers.dev-Adresse an.
       - name: Konto vorbereiten
         id: konto
