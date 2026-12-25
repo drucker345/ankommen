@@ -22,6 +22,13 @@ assert.equal((await ruf({ a: 'senden', an: 'sie', id: 'probe', d: 'x' })).neu, f
 const { l } = await ruf({ a: 'holen', ich: 'sie', nach: 0 });
 assert.equal(l.length, 1); assert.equal(l[0].d, 'x');
 assert.equal((await ruf({ a: 'holen', ich: 'sie', nach: l[0].nr })).l.length, 0);
+// Sprachnachrichten sind groß und kommen in mehreren Schüben zurück.
+const gross = 'x'.repeat(250000);
+for (let i = 0; i < 5; i++) assert.equal((await ruf({ a: 'senden', an: 'er', id: 'gross' + i, d: gross })).neu, true);
+const t1 = await ruf({ a: 'holen', ich: 'er', nach: 0 });
+assert.equal(t1.mehr, true); assert.equal(t1.l.length, 4); assert.equal(t1.l[0].d.length, 250000);
+const t2 = await ruf({ a: 'holen', ich: 'er', nach: t1.l.at(-1).nr });
+assert.equal(t2.mehr, false); assert.equal(t2.l.length, 1);
 assert.equal((await ruf({ a: 'weg' })).ok, true);
 assert.equal((await ruf({ a: 'quatsch' })).status, 400);
 // Vorwarnung eintragen und wieder löschen, ohne dass etwas verschickt wird.
