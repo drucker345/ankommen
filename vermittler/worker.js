@@ -2,7 +2,7 @@
 // Die Handys verschlüsseln alles selbst, hier liegen nur Pakete, bis das andere Handy sie abgeholt hat.
 import { DurableObject } from 'cloudflare:workers';
 
-const MAX_ANFRAGE = 20000, MAX_PAKET = 14000, MAX_PAKETE = 60, MAX_AM_TAG = 200, TAG = 864e5, AUFBEWAHRUNG = 60 * TAG;
+const MAX_ANFRAGE = 20000, MAX_PAKET = 14000, MAX_PAKETE = 300, MAX_AM_TAG = 1500, TAG = 864e5, AUFBEWAHRUNG = 60 * TAG;
 // Weckrufe gehen nur an die Push-Dienste der Browser.
 const PUSHDIENST = /^(fcm\.googleapis\.com|([\w-]+\.)*push\.services\.mozilla\.com|([\w-]+\.)*push\.apple\.com)$/;
 const KOPF = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
