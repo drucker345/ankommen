@@ -26,7 +26,7 @@ export default {
     if (o.a === 'senden' && ['sie', 'er'].includes(o.an) && text(o.id, 40) && text(o.d, MAX_PAKET)) {
       const r = await raum.senden(o.an, o.id, o.d);
       if (!r.ok) return antwort(r, 429);
-      if (r.neu && o.push) r.push = await wecken(o.push);
+      if (r.neu && o.push) r.push = await wecken({ ziel: o.push.ziel, recht: o.push.recht, p: text(o.push.p, 1500) ? o.push.p : undefined });
       return antwort(r);
     }
     if (o.a === 'wecker' && Array.isArray(o.l) && o.l.length <= 20 && (!o.l.length || erlaubt(o.ziel)) && o.l.every(x => Number.isSafeInteger(x?.um) && x.um < Date.now() + 9 * TAG && text(x.recht, 1000) && text(x.p, 1000))) {
@@ -41,12 +41,12 @@ const erlaubt = ziel => {
   try { const u = new URL(ziel); return u.protocol === 'https:' && !u.port && PUSHDIENST.test(u.hostname) && ziel.length <= 1000; } catch { return false; }
 };
 
-// Weckruf ohne Inhalt. Das sendende Handy hat ihn schon unterschrieben, hier wird er nur weitergereicht.
-// Eine Vorwarnung hat einen Inhalt (p), den das Handy für sich selbst verschlüsselt hat. Sie verfällt nach zehn Minuten.
-async function wecken({ ziel, recht, p }) {
+// Das sendende Handy hat den Weckruf schon unterschrieben, hier wird er nur weitergereicht.
+// Ein Inhalt (p) ist für das empfangende Handy verschlüsselt. Eine Vorwarnung (kurz) verfällt nach zehn Minuten.
+async function wecken({ ziel, recht, p, kurz }) {
   try {
     if (!erlaubt(ziel) || !text(recht, 1000)) return 0;
-    const kopf = { TTL: p ? '600' : '86400', Urgency: 'high', Authorization: recht };
+    const kopf = { TTL: kurz ? '600' : '86400', Urgency: 'high', Authorization: recht };
     if (p) { kopf['Content-Encoding'] = 'aes128gcm'; kopf['Content-Type'] = 'application/octet-stream'; }
     const body = p ? Uint8Array.from(atob(p.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) : undefined;
     const r = await fetch(ziel, { method: 'POST', redirect: 'manual', headers: kopf, body });
@@ -104,6 +104,6 @@ export class Raum extends DurableObject {
     w.l = w.l.filter(x => x.um > jetzt + 5000);
     // Erst austragen, dann senden: lieber einmal keine Vorwarnung als zweimal dieselbe.
     if (w.l.length) { await this.ctx.storage.put('wecker', w); await this.ctx.storage.setAlarm(w.l[0].um); } else await this.weg();
-    for (const x of faellig) if (jetzt - x.um < 6e5) await wecken({ ziel: w.ziel, ...x });
+    for (const x of faellig) if (jetzt - x.um < 6e5) await wecken({ ziel: w.ziel, kurz: true, ...x });
   }
 }
