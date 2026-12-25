@@ -28,4 +28,4 @@ if (!sub.result?.subdomain) {
 }
 console.log(`Adresse: https://ankommen.${sub.result.subdomain}.workers.dev`);
 fs.appendFileSync(process.env.GITHUB_ENV, `CLOUDFLARE_ACCOUNT_ID=${konto}\n`);
-fs.appendFileSync(process.env.GITHUB_OUTPUT, 'bereit=ja\n');
+fs.appendFileSync(process.env.GITHUB_OUTPUT, `bereit=ja\nadresse=https://ankommen.${sub.result.subdomain}.workers.dev\n`);

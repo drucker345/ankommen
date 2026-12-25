@@ -1,0 +1,27 @@
+// Prüft nach dem Veröffentlichen den echten Dienst mit einem zufälligen Raum, der danach gelöscht wird.
+import crypto from 'node:crypto';
+import assert from 'node:assert/strict';
+
+const adresse = process.env.ADRESSE, raum = crypto.randomBytes(32).toString('base64url');
+const ruf = async o => {
+  const r = await fetch(adresse, { method: 'POST', headers: { Origin: 'https://drucker345.github.io' }, body: JSON.stringify({ raum, ...o }) });
+  assert.equal(r.headers.get('access-control-allow-origin'), '*');
+  return { status: r.status, ...await r.json() };
+};
+// Eine neue Adresse braucht beim ersten Mal etwas, bis sie überall bekannt ist.
+for (let i = 1; ; i++) {
+  try { assert.equal((await ruf({ a: 'holen', ich: 'sie', nach: 0 })).status, 200); break; } catch (e) {
+    if (i === 20) throw e;
+    await new Promise(r => setTimeout(r, 6000));
+  }
+}
+// Mit ungültiger Zieladresse: Der Push-Dienst muss antworten, zugestellt wird nichts.
+const s = await ruf({ a: 'senden', an: 'sie', id: 'probe', d: 'x', push: { ziel: 'https://fcm.googleapis.com/fcm/send/probe', recht: 'vapid t=x, k=x' } });
+assert.equal(s.neu, true); assert.ok(s.push >= 400, 'Push-Dienst nicht erreichbar');
+assert.equal((await ruf({ a: 'senden', an: 'sie', id: 'probe', d: 'x' })).neu, false);
+const { l } = await ruf({ a: 'holen', ich: 'sie', nach: 0 });
+assert.equal(l.length, 1); assert.equal(l[0].d, 'x');
+assert.equal((await ruf({ a: 'holen', ich: 'sie', nach: l[0].nr })).l.length, 0);
+assert.equal((await ruf({ a: 'weg' })).ok, true);
+assert.equal((await ruf({ a: 'quatsch' })).status, 400);
+console.log(`Der Dienst arbeitet. Antwort des Push-Dienstes auf die Probe: ${s.push}`);

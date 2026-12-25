@@ -27,3 +27,8 @@ jobs:
         if: steps.konto.outputs.bereit == 'ja'
         working-directory: vermittler
         run: npx --yes wrangler@4.177.0 deploy
+      - name: Echten Dienst prüfen
+        if: steps.konto.outputs.bereit == 'ja'
+        env:
+          ADRESSE: ${{ steps.konto.outputs.adresse }}
+        run: node vermittler/probe.mjs
