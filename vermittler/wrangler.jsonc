@@ -1,0 +1,11 @@
+{
+  // Cloudflare Worker, kostenloser Tarif. Veröffentlicht wird über .github/workflows/vermittler.yml.
+  "name": "ankommen",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "RAUM", "class_name": "Raum" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }]
+}

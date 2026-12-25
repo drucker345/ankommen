@@ -1,4 +1,4 @@
-const C='ankommen-da23dff689',F=['./','lexend.woff2','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='ankommen-1a68877d19',F=['./','lexend.woff2','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('ankommen-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // Seite: zuerst Netz, damit Updates beim naechsten Oeffnen da sind; ohne Netz aus dem Speicher.
@@ -10,5 +10,7 @@ const morgen=async()=>{let p=null;try{p=await(await(await caches.open('sanft-pla
  const n=new Date(),y=x=>String(x).padStart(2,'0'),d=p&&(p.t?.[n.getFullYear()+'-'+y(n.getMonth()+1)+'-'+y(n.getDate())]||p.w[(n.getDay()+6)%7]);if(!p||!d&&!Object.keys(p.w).length)return'Magst du heute eure Woche planen? Es geht in kleinen Schritten.';
  const m=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7),z=x=>String(x).padStart(2,'0'),neu=p.wk!==m.getFullYear()+'-'+z(m.getMonth()+1)+'-'+z(m.getDate());
  return(d?`Heute um ${d.u} Uhr: ${d.s?'Zeit für dich':'Zeit zu zweit'}. Dazu drei kleine Momente.`:'Heute ist nichts Großes geplant. Drei kleine Momente reichen, zusammen etwa 5 Minuten.')+(neu?' Passt euer Wochenplan noch?':'')};
-self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}const f=d.art==='morgen';e.waitUntil((async()=>self.registration.showNotification(d.titel||'Ein Rätsel wartet',{body:f?await morgen():d.text||'Magst du kurz knobeln?',icon:'icon-192.png',tag:f?'morgen':'raetsel',data:d.ziel||''}))())});
+// Ein Weckruf ohne Inhalt kommt vom anderen Handy. Die App holt das Neue dann selbst ab.
+self.addEventListener('push',e=>{if(!e.data){e.waitUntil((async()=>{for(const c of await self.clients.matchAll({type:'window'}))c.postMessage('#holen');await self.registration.showNotification('Neues in Ankommen',{body:'Tippe, um es anzusehen.',icon:'icon-192.png',tag:'neues',data:'#neues'})})());return}
+ let d={};try{d=e.data.json()}catch{}const f=d.art==='morgen';e.waitUntil((async()=>self.registration.showNotification(d.titel||'Ein Rätsel wartet',{body:f?await morgen():d.text||'Magst du kurz knobeln?',icon:'icon-192.png',tag:f?'morgen':'raetsel',data:d.ziel||''}))())});
 self.addEventListener('notificationclick',e=>{e.notification.close();const h=e.notification.data;e.waitUntil(self.clients.matchAll({type:'window'}).then(l=>{if(l[0]){l[0].postMessage(h);return l[0].focus()}return self.clients.openWindow('./'+h)}))});

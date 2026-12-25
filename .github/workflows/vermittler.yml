@@ -1,0 +1,28 @@
+name: Vermittler
+on:
+  push:
+    branches: [main]
+    paths: ['vermittler/**', '.github/workflows/vermittler.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  veroeffentlichen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # Findet das Konto zum Token und legt beim ersten Mal eine neutrale workers.dev-Adresse an.
+      - name: Konto vorbereiten
+        id: konto
+        run: node vermittler/konto.mjs
+      - name: Veröffentlichen
+        if: steps.konto.outputs.bereit == 'ja'
+        working-directory: vermittler
+        run: npx --yes wrangler@4.177.0 deploy
