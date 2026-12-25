@@ -2,7 +2,7 @@
 // Die Handys verschlüsseln alles selbst, hier liegen nur Pakete, bis das andere Handy sie abgeholt hat.
 import { DurableObject } from 'cloudflare:workers';
 
-const MAX_ANFRAGE = 280000, MAX_PAKET = 260000, GROSS = 14000, MAX_GROSS = 40, MAX_ANTWORT = 1e6, MAX_PAKETE = 300, MAX_AM_TAG = 1500, TAG = 864e5, AUFBEWAHRUNG = 60 * TAG;
+const MAX_ANFRAGE = 280000, MAX_PAKET = 260000, GROSS = 14000, MAX_GROSS = 150, MAX_ANTWORT = 1e6, MAX_PAKETE = 300, MAX_AM_TAG = 1500, TAG = 864e5, AUFBEWAHRUNG = 60 * TAG;
 // Weckrufe gehen nur an die Push-Dienste der Browser.
 const PUSHDIENST = /^(fcm\.googleapis\.com|([\w-]+\.)*push\.services\.mozilla\.com|([\w-]+\.)*push\.apple\.com)$/;
 const KOPF = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -75,7 +75,7 @@ export class Raum extends DurableObject {
     const nr = Math.max(z.nr + 1, Date.now());
     this.sql.exec('INSERT INTO paket (nr, an, id, d) VALUES (?, ?, ?, ?)', nr, an, id, d);
     this.sql.exec('DELETE FROM paket WHERE an = ? AND nr NOT IN (SELECT nr FROM paket WHERE an = ? ORDER BY nr DESC LIMIT ?)', an, an, MAX_PAKETE);
-    // Sprachnachrichten sind groß, davon warten höchstens die neuesten 40 auf das Abholen.
+    // Sprachnachrichten sind groß, davon warten höchstens die neuesten 150 Teile auf das Abholen.
     this.sql.exec('DELETE FROM paket WHERE an = ? AND length(d) > ? AND nr NOT IN (SELECT nr FROM paket WHERE an = ? AND length(d) > ? ORDER BY nr DESC LIMIT ?)', an, GROSS, an, GROSS, MAX_GROSS);
     this.sql.exec('INSERT OR REPLACE INTO zaehler VALUES (1, ?, ?, ?, ?)', nr, tag, anzahl + 1, JSON.stringify([...letzte, id].slice(-50)));
     await this.ctx.storage.setAlarm(Date.now() + AUFBEWAHRUNG);
