@@ -24,4 +24,8 @@ assert.equal(l.length, 1); assert.equal(l[0].d, 'x');
 assert.equal((await ruf({ a: 'holen', ich: 'sie', nach: l[0].nr })).l.length, 0);
 assert.equal((await ruf({ a: 'weg' })).ok, true);
 assert.equal((await ruf({ a: 'quatsch' })).status, 400);
+// Vorwarnung eintragen und wieder löschen, ohne dass etwas verschickt wird.
+assert.equal((await ruf({ a: 'wecker', ziel: 'https://fcm.googleapis.com/fcm/send/probe', l: [{ um: Date.now() + 36e5, recht: 'x', p: 'x' }] })).ok, true);
+assert.equal((await ruf({ a: 'wecker', ziel: 'https://example.com/', l: [{ um: Date.now() + 36e5, recht: 'x', p: 'x' }] })).status, 400);
+assert.equal((await ruf({ a: 'wecker', l: [] })).ok, true);
 console.log(`Der Dienst arbeitet. Antwort des Push-Dienstes auf die Probe: ${s.push}`);

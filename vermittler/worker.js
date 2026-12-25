@@ -29,16 +29,27 @@ export default {
       if (r.neu && o.push) r.push = await wecken(o.push);
       return antwort(r);
     }
+    if (o.a === 'wecker' && Array.isArray(o.l) && o.l.length <= 20 && (!o.l.length || erlaubt(o.ziel)) && o.l.every(x => Number.isSafeInteger(x?.um) && x.um < Date.now() + 9 * TAG && text(x.recht, 1000) && text(x.p, 1000))) {
+      const r = await raum.wecker(o.ziel, o.l.map(({ um, recht, p }) => ({ um, recht, p })));
+      return antwort(r, r.ok ? 200 : 429);
+    }
     return antwort({ ok: false }, 400);
   },
 };
 
+const erlaubt = ziel => {
+  try { const u = new URL(ziel); return u.protocol === 'https:' && !u.port && PUSHDIENST.test(u.hostname) && ziel.length <= 1000; } catch { return false; }
+};
+
 // Weckruf ohne Inhalt. Das sendende Handy hat ihn schon unterschrieben, hier wird er nur weitergereicht.
-async function wecken({ ziel, recht }) {
+// Eine Vorwarnung hat einen Inhalt (p), den das Handy für sich selbst verschlüsselt hat. Sie verfällt nach zehn Minuten.
+async function wecken({ ziel, recht, p }) {
   try {
-    const u = new URL(ziel);
-    if (u.protocol !== 'https:' || u.port || !PUSHDIENST.test(u.hostname) || !text(recht, 1000)) return 0;
-    const r = await fetch(u, { method: 'POST', redirect: 'manual', headers: { TTL: '86400', Urgency: 'high', Authorization: recht } });
+    if (!erlaubt(ziel) || !text(recht, 1000)) return 0;
+    const kopf = { TTL: p ? '600' : '86400', Urgency: 'high', Authorization: recht };
+    if (p) { kopf['Content-Encoding'] = 'aes128gcm'; kopf['Content-Type'] = 'application/octet-stream'; }
+    const body = p ? Uint8Array.from(atob(p.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) : undefined;
+    const r = await fetch(ziel, { method: 'POST', redirect: 'manual', headers: kopf, body });
     return r.status;
   } catch { return 0; }
 }
@@ -74,6 +85,25 @@ export class Raum extends DurableObject {
     this.sql.exec('DELETE FROM paket WHERE an = ? AND nr <= ?', ich, nach);
     return { ok: true, l: this.sql.exec('SELECT nr, d FROM paket WHERE an = ? ORDER BY nr LIMIT 20', ich).toArray() };
   }
+  // Vorwarnungen eines Handys an sich selbst, in einem eigenen Raum. Jeder neue Satz ersetzt den alten.
+  async wecker(ziel, l) {
+    if (!this.leer()) return { ok: false };
+    if (!l.length) return this.weg();
+    const alt = await this.ctx.storage.get('wecker'), tag = Math.floor(Date.now() / TAG), anzahl = alt?.tag === tag ? alt.anzahl + 1 : 1;
+    if (anzahl > 200) return { ok: false };
+    l.sort((a, b) => a.um - b.um);
+    await this.ctx.storage.put('wecker', { ziel, l, tag, anzahl });
+    await this.ctx.storage.setAlarm(l[0].um);
+    return { ok: true };
+  }
   async weg() { await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); return { ok: true }; }
-  async alarm() { await this.weg(); }
+  async alarm() {
+    const w = await this.ctx.storage.get('wecker');
+    if (!w) return this.weg();
+    const jetzt = Date.now(), faellig = w.l.filter(x => x.um <= jetzt + 5000);
+    w.l = w.l.filter(x => x.um > jetzt + 5000);
+    // Erst austragen, dann senden: lieber einmal keine Vorwarnung als zweimal dieselbe.
+    if (w.l.length) { await this.ctx.storage.put('wecker', w); await this.ctx.storage.setAlarm(w.l[0].um); } else await this.weg();
+    for (const x of faellig) if (jetzt - x.um < 6e5) await wecken({ ziel: w.ziel, ...x });
+  }
 }
