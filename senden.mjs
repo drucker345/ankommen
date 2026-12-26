@@ -30,7 +30,7 @@ if (SOFORT !== 'true') {
 }
 
 const pick = a => a[crypto.randomInt(a.length)];
-const RAETSEL = [['4', 'ein kleines Bilder-Sudoku'], ['6', 'ein Bilder-Sudoku'], ['0', 'sechs Paare zum Finden'], ['z', 'drei Schlösser zum Knacken'], ['v', 'ein verborgenes Bild'], ['l', 'ein Labyrinth mit verschlossener Tür'], ['k', 'der richtige Schlüssel zum Schloss'], ['c', 'eine Lichterkette zum Verbinden']];
+const RAETSEL = [['4', 'ein kleines Bilder-Sudoku'], ['6', 'ein Bilder-Sudoku'], ['0', 'sechs Paare zum Finden'], ['z', 'drei Schlösser zum Knacken'], ['v', 'ein verborgenes Bild'], ['l', 'ein Labyrinth mit verschlossener Tür'], ['k', 'der richtige Schlüssel zum Schloss'], ['c', 'eine Lichterkette zum Verbinden'], ['w', 'sechs versteckte Wörter'], ['a', 'drei Wörter mit gleichem Anfang und Ende'], ['s', 'ein kleiner Buchstabensalat'], ['t', 'Titel von „Die drei ???“ ergänzen'], ['g', 'eine Geheimschrift von „Die drei ???“'], ['d', 'ein kleiner Fall für „Die drei ???“']];
 const inhalt = () => {
   if (art === 'morgen') return { art, titel: 'Guten Morgen', text: 'Schau, was heute ansteht.', ziel: '#heute' };
   const [r, name] = pick(RAETSEL);
